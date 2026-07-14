@@ -498,6 +498,21 @@ try:
     frappe.auth.CookieManager.set_cookie = patched_set_cookie
     print("CookieManager.set_cookie monkey patched successfully with SameSite=None and Secure=True!")
     
+    orig_post_login = frappe.auth.LoginManager.post_login
+    
+    def patched_post_login(self, *args, **kwargs):
+        res = orig_post_login(self, *args, **kwargs)
+        try:
+            sid = frappe.session.get("sid") if hasattr(frappe.session, "get") else getattr(frappe.session, "sid", None)
+            if sid:
+                frappe.response["sid"] = sid
+        except Exception:
+            pass
+        return res
+        
+    frappe.auth.LoginManager.post_login = patched_post_login
+    print("LoginManager.post_login monkey patched successfully to return sid!")
+    
     import frappe.integrations.oauth2_logins
     orig_login_via_google = frappe.integrations.oauth2_logins.login_via_google
     

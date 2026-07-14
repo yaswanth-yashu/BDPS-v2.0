@@ -19,6 +19,7 @@ export default function LoginPage() {
   useEffect(() => {
     localStorage.removeItem('frappe_user');
     localStorage.removeItem('frappe_sid');
+    localStorage.removeItem('next_jwt_token');
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const err = params.get('error');
@@ -62,6 +63,9 @@ export default function LoginPage() {
     try {
       const user = await login(email, password);
       localStorage.setItem('frappe_user', JSON.stringify(user));
+      if (user.token) {
+        localStorage.setItem('next_jwt_token', user.token);
+      }
       if (user.role === 'Administrator') {
         router.replace('/admin');
       } else {

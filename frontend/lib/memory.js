@@ -10,7 +10,7 @@ function getRedis() {
     redis = new Redis({ url, token });
     console.warn('[Memory] Upstash Redis connected');
   } else {
-    console.warn('[Memory] Upstash Redis not configured (UPSTASH_REDIS_REST_URL/TOKEN missing)');
+    console.warn('[Memory] Upstash Redis not configured. Using local in-memory fallback.');
   }
   return redis;
 }
@@ -18,12 +18,22 @@ function getRedis() {
 const SESSION_TTL = 60 * 60;
 const MAX_MESSAGES = 20;
 
+// Local in-memory caches as fallback when Redis is not configured
+const localHistory = new Map();
+const localMemories = new Map();
+const localApiCalls = new Map();
+const localTokensConsumed = new Map();
+let localGlobalCalls = 0;
+let localGlobalTokens = 0;
+
 export async function loadHistory(sessionId) {
   const r = getRedis();
-  if (!r || !sessionId) {
-    if (sessionId) console.warn(`[Memory] loadHistory skipped — no Redis for session ${sessionId}`);
-    return [];
+  if (!r) {
+    const history = localHistory.get(sessionId) || [];
+    console.warn(`[Memory-Local] loadHistory(${sessionId}) → ${history.length} messages`);
+    return history;
   }
+  if (!sessionId) return [];
   try {
     const data = await r.get(`chat:${sessionId}`);
     const result = Array.isArray(data) ? data : [];
@@ -36,22 +46,30 @@ export async function loadHistory(sessionId) {
 }
 
 export async function saveHistory(sessionId, messages) {
-  const r = getRedis();
-  if (!r || !sessionId || !messages?.length) {
-    if (sessionId) console.warn(`[Memory] saveHistory skipped — no Redis or empty messages for ${sessionId}`);
-    return;
-  }
+  if (!sessionId || !messages?.length) return;
   const trimmed = messages.slice(-MAX_MESSAGES).map(m => ({
     role: m.role || m.sender,
     content: m.content || m.text || '',
   }));
+
+  const r = getRedis();
+  if (!r) {
+    localHistory.set(sessionId, trimmed);
+    console.warn(`[Memory-Local] saveHistory(${sessionId}) → ${trimmed.length} messages saved`);
+    return;
+  }
   await r.set(`chat:${sessionId}`, trimmed, { ex: SESSION_TTL });
   console.warn(`[Memory] saveHistory(${sessionId}) → ${trimmed.length} messages saved`);
 }
 
 export async function recall(userId) {
   const r = getRedis();
-  if (!r || !userId) return [];
+  if (!r) {
+    const memories = localMemories.get(userId) || [];
+    console.warn(`[Memory-Local] recall(${userId}) → ${memories.length} memories`);
+    return memories;
+  }
+  if (!userId) return [];
   try {
     const data = await r.get(`memories:${userId}`);
     const result = Array.isArray(data) ? data : [];
@@ -61,8 +79,18 @@ export async function recall(userId) {
 }
 
 export async function saveMemory(userId, text) {
+  if (!userId || !text) return;
+
   const r = getRedis();
-  if (!r || !userId || !text) return;
+  if (!r) {
+    const existing = localMemories.get(userId) || [];
+    if (!existing.includes(text)) {
+      existing.push(text);
+      localMemories.set(userId, existing.slice(-50));
+      console.warn(`[Memory-Local] saveMemory(${userId}) → new fact stored`);
+    }
+    return;
+  }
   const existing = await recall(userId);
   if (!existing.includes(text)) {
     existing.push(text);
@@ -93,9 +121,18 @@ export async function trackApiConsumption(userId, promptText, responseText) {
   const responseTokens = Math.ceil((responseText || '').length / 4);
   const totalTokens = promptTokens + responseTokens;
 
-  // 1. Redis increment
   const r = getRedis();
-  if (r && userId) {
+  if (!r) {
+    if (userId) {
+      localApiCalls.set(userId, (localApiCalls.get(userId) || 0) + 1);
+      localTokensConsumed.set(userId, (localTokensConsumed.get(userId) || 0) + totalTokens);
+    }
+    localGlobalCalls += 1;
+    localGlobalTokens += totalTokens;
+    console.warn(`[Memory-Local] trackApiConsumption for ${userId}: +${totalTokens} tokens`);
+    return;
+  }
+  if (userId) {
     try {
       await Promise.all([
         r.hincrby('gemini:api_calls', userId, 1),
@@ -118,41 +155,53 @@ export async function getApiConsumptionStats() {
     users: []
   };
 
-  if (r) {
-    try {
-      const [globalCalls, globalTokens, callsHash, tokensHash] = await Promise.all([
-        r.get('gemini:global:api_calls'),
-        r.get('gemini:global:tokens_consumed'),
-        r.hgetall('gemini:api_calls'),
-        r.hgetall('gemini:tokens_consumed')
-      ]);
+  if (!r) {
+    const users = Array.from(localApiCalls.keys()).map(uid => ({
+      userId: uid,
+      api_calls: localApiCalls.get(uid) || 0,
+      tokens_consumed: localTokensConsumed.get(uid) || 0
+    })).sort((a, b) => b.tokens_consumed - a.tokens_consumed);
 
-      if (globalCalls) stats.global_api_calls = parseInt(globalCalls);
-      if (globalTokens) stats.global_tokens_consumed = parseInt(globalTokens);
+    return {
+      global_api_calls: localGlobalCalls,
+      global_tokens_consumed: localGlobalTokens,
+      users
+    };
+  }
 
-      const usersMap = {};
-      if (callsHash) {
-        for (const [uid, count] of Object.entries(callsHash)) {
-          usersMap[uid] = { userId: uid, api_calls: parseInt(count), tokens_consumed: 0 };
-        }
+  try {
+    const [globalCalls, globalTokens, callsHash, tokensHash] = await Promise.all([
+      r.get('gemini:global:api_calls'),
+      r.get('gemini:global:tokens_consumed'),
+      r.hgetall('gemini:api_calls'),
+      r.hgetall('gemini:tokens_consumed')
+    ]);
+
+    if (globalCalls) stats.global_api_calls = parseInt(globalCalls);
+    if (globalTokens) stats.global_tokens_consumed = parseInt(globalTokens);
+
+    const usersMap = {};
+    if (callsHash) {
+      for (const [uid, count] of Object.entries(callsHash)) {
+        usersMap[uid] = { userId: uid, api_calls: parseInt(count), tokens_consumed: 0 };
       }
-      if (tokensHash) {
-        for (const [uid, tokens] of Object.entries(tokensHash)) {
-          if (!usersMap[uid]) {
-            usersMap[uid] = { userId: uid, api_calls: 0, tokens_consumed: parseInt(tokens) };
-          } else {
-            usersMap[uid].tokens_consumed = parseInt(tokens);
-          }
-        }
-      }
-      stats.users = Object.values(usersMap).sort((a, b) => b.tokens_consumed - a.tokens_consumed);
-      
-      if (stats.global_api_calls > 0) {
-        return stats;
-      }
-    } catch (e) {
-      console.warn(`[Memory] getApiConsumptionStats Redis error, trying file fallback: ${e.message}`);
     }
+    if (tokensHash) {
+      for (const [uid, tokens] of Object.entries(tokensHash)) {
+        if (!usersMap[uid]) {
+          usersMap[uid] = { userId: uid, api_calls: 0, tokens_consumed: parseInt(tokens) };
+        } else {
+          usersMap[uid].tokens_consumed = parseInt(tokens);
+        }
+      }
+    }
+    stats.users = Object.values(usersMap).sort((a, b) => b.tokens_consumed - a.tokens_consumed);
+    
+    if (stats.global_api_calls > 0) {
+      return stats;
+    }
+  } catch (e) {
+    console.warn(`[Memory] getApiConsumptionStats Redis error, trying file fallback: ${e.message}`);
   }
 
   try {

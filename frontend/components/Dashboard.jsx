@@ -109,9 +109,24 @@ export default function Dashboard() {
           email ? getStudentEnrollments(email) : Promise.resolve([])
         ]);
         const published = list.filter(c => c.status === 'Published');
-        setCourses(published);
-
         const enrolled = published.filter(c => enrollments.includes(c.id));
+
+        let role = 'Student';
+        if (typeof window !== 'undefined') {
+          const stored = localStorage.getItem('frappe_user');
+          if (stored) {
+            try {
+              const u = JSON.parse(stored);
+              role = u?.role || 'Student';
+            } catch (e) {}
+          }
+        }
+
+        if (role === 'Student') {
+          setCourses(enrolled);
+        } else {
+          setCourses(published);
+        }
         
         // Fetch syllabus/details for all enrolled courses in parallel
         const enrolledWithDetails = await Promise.all(

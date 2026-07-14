@@ -16,6 +16,13 @@
   --text: #1E293B;
   --muted: #475569;
   --dim: #64748B;
+
+  /* Naresh IT Brand Colors */
+  --brand-blue: #0A2A73;
+  --brand-orange: #FF7518;
+  --brand-orange-hover: #E0630D;
+  --brand-blue-dark: #051A4A;
+  --brand-bg: #F8F9FD;
 }
 
 [data-theme="dark"] {

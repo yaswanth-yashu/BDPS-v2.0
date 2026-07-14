@@ -177,6 +177,9 @@ export default function Sidebar({ isCollapsed = false, onToggleCollapse }) {
             onClick: () => {
               localStorage.removeItem('frappe_user');
               localStorage.removeItem('frappe_sid');
+              localStorage.removeItem('next_jwt_token');
+              document.cookie = "sid=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+              document.cookie = "next_jwt_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
               window.location.href = '/login';
             }
           }
@@ -714,6 +717,10 @@ export default function Sidebar({ isCollapsed = false, onToggleCollapse }) {
           <button 
             onClick={() => {
               localStorage.removeItem('frappe_user');
+              localStorage.removeItem('frappe_sid');
+              localStorage.removeItem('next_jwt_token');
+              document.cookie = "sid=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+              document.cookie = "next_jwt_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
               window.location.href = '/login';
             }}
             style={{

@@ -2,7 +2,7 @@
 
 const FRAPPE_URL = typeof window !== 'undefined'
   ? window.location.origin
-  : (process.env.FRAPPE_URL || process.env.NEXT_PUBLIC_FRAPPE_URL || 'http://localhost:8080');
+  : (process.env.FRAPPE_URL || process.env.NEXT_PUBLIC_FRAPPE_URL || 'http://localhost:8000');
 
 export function sanitizeTitle(title) {
   if (!title) return title;
@@ -1059,35 +1059,34 @@ export async function login(email, password) {
     throw new Error("Invalid credentials");
   }
 
-  // Map admin@lms.com to backend seed user
+  // Keep credentials as entered to log in directly
   let usr = email;
   let pwd = password;
-  if (normalizedEmail === 'admin@lms.com' && password === 'admin123') {
-    usr = 'Administrator';
-    pwd = 'admin';
-  }
 
   try {
-    const res = await fetch(`${FRAPPE_URL}/api/method/login`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ usr, pwd })
+    // Use local Next.js proxy so sid cookie is set on localhost:3000 (not lms.localhost:8000)
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usr, pwd }),
     });
 
     const data = await res.json();
-    if (res.ok && (data.message === "Logged In" || data.message === "No App")) {
+    if (res.ok) {
+      // Also store sid in localStorage for LayoutWrapper sync
       if (typeof window !== 'undefined' && data.sid) {
         localStorage.setItem('frappe_sid', data.sid);
+        document.cookie = `sid=${data.sid}; path=/; max-age=86400; SameSite=Lax`;
       }
       return {
         email: data.user_id || usr,
         username: data.user_id || usr,
         name: data.full_name || usr,
-        role: usr === 'Administrator' ? 'Administrator' : 'Student'
+        role: (usr === 'Administrator' || usr === 'admin@lms.com') ? 'Administrator' : 'Student',
+        token: data.token
       };
     } else {
-      throw new Error(data.message || "Invalid credentials");
+      throw new Error(data.error || data.message || 'Invalid credentials');
     }
   } catch (err) {
     // If the backend request fails (e.g. connection refused), fall back to local credentials
@@ -1096,7 +1095,8 @@ export async function login(email, password) {
         email: normalizedEmail,
         username: 'Administrator',
         name: 'Administrator',
-        role: 'Administrator'
+        role: 'Administrator',
+        token: 'mock_offline_token'
       };
     }
     if (normalizedEmail === 'student@lms.com' && password === 'student123') {

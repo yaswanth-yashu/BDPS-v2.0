@@ -12,4 +12,16 @@ const pool = mysql.createPool({
   queueLimit: 0,
 });
 
+export const frappePool = mysql.createPool({
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: parseInt(process.env.DB_PORT || '4000'),
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '123',
+  database: process.env.FRAPPE_DB_NAME || 'frappe_db',
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+});
+
 export default pool;

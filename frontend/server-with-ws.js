@@ -79,6 +79,13 @@ function analyzeSentiment(text) {
 
 nextApp.prepare().then(() => {
   const app = express();
+
+  // Route requests to correct Frappe site
+  app.use((req, res, nextMiddleware) => {
+    req.headers['x-frappe-site-name'] = 'lms.localhost';
+    nextMiddleware();
+  });
+
   const server = http.createServer(app);
 
   const wss = new WebSocketServer({ noServer: true });

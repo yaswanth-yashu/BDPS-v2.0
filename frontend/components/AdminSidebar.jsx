@@ -6,7 +6,7 @@ import {
   Home, Search, Bell, BookOpen, Layers, Users, Award,
   Briefcase, BarChart3, CheckSquare, FileText, Code2,
   Plus, HelpCircle, LogOut, Sun, Moon,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, Mail
 } from 'lucide-react';
 import { T, getTheme, setTheme } from '@/lib/lms-data';
 import { useMediaQuery, isMobileMQ } from '@/lib/useMediaQuery';
@@ -19,6 +19,7 @@ const NAV_ITEMS = [
   { id: '/admin/courses',     Icon: BookOpen,     label: 'Courses' },
   { id: '/admin/batches',     Icon: Users,        label: 'Batches' },
   { id: '/admin/certs',       Icon: Award,        label: 'Certifications' },
+  { id: '/admin/leads',       Icon: Mail,         label: 'Leads' },
   { id: '/admin/jobs',        Icon: Briefcase,    label: 'Jobs' },
   { id: '/admin/statistics',  Icon: BarChart3,    label: 'Statistics' },
   { id: '/admin/quizzes',     Icon: CheckSquare,  label: 'Quizzes' },
@@ -33,6 +34,10 @@ export default function AdminSidebar({ isCollapsed = false, onToggleCollapse }) 
 
   const handleLogout = () => {
     localStorage.removeItem('frappe_user');
+    localStorage.removeItem('frappe_sid');
+    localStorage.removeItem('next_jwt_token');
+    document.cookie = "sid=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    document.cookie = "next_jwt_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     router.replace('/login');
   };
 

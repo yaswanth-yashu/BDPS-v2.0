@@ -6,7 +6,7 @@ import {
   Home, Search, Bell, BookOpen, Layers, Users, Award,
   Briefcase, BarChart3, CheckSquare, FileText, Code2,
   Plus, HelpCircle, LogOut, Sun, Moon,
-  ChevronLeft, ChevronRight, Mail
+  ChevronLeft, ChevronRight, Mail, Sliders
 } from 'lucide-react';
 import { T, getTheme, setTheme } from '@/lib/lms-data';
 import { useMediaQuery, isMobileMQ } from '@/lib/useMediaQuery';
@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { id: '/admin/batches',     Icon: Layers,       label: 'Batches' },
   { id: '/admin/certs',       Icon: Award,        label: 'Certifications' },
   { id: '/admin/jobs',        Icon: Briefcase,    label: 'Jobs' },
+  { id: '/admin/cms',         Icon: Sliders,      label: 'CMS (Visitor Config)' },
   { id: '/admin/statistics',  Icon: BarChart3,    label: 'Statistics' },
   { id: '/admin/quizzes',     Icon: CheckSquare,  label: 'Quizzes' },
   { id: '/admin/assignments', Icon: FileText,    label: 'Assignments' },
@@ -32,6 +33,85 @@ export default function AdminSidebar({ isCollapsed = false, onToggleCollapse }) 
   const pathname = usePathname();
   const router = useRouter();
   const isMobile = useMediaQuery(isMobileMQ);
+  const [hasUnreadAlerts, setHasUnreadAlerts] = useState(false);
+
+  useEffect(() => {
+    const syncLeadsToNotifications = async () => {
+      try {
+        const token = localStorage.getItem('next_jwt_token');
+        const headers = {};
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+        
+        const res = await fetch('/api/admin/leads', { headers });
+        const data = await res.json();
+        if (data.success && data.leads) {
+          const saved = localStorage.getItem('admin_notifications_list');
+          let currentList = [];
+          if (saved) {
+            try { currentList = JSON.parse(saved); } catch (e) {}
+          }
+          
+          let changed = false;
+          data.leads.forEach(lead => {
+            const id = `lead_${lead.name || lead.id}`;
+            const exists = currentList.some(n => n.id === id);
+            if (!exists) {
+              const isCollab = lead.interested_course && lead.interested_course.includes('Collaboration');
+              let message = '';
+              if (isCollab) {
+                const match = lead.message ? lead.message.match(/Company\/Org:\s*(.*)/) : null;
+                const company = match ? match[1].trim() : 'Company';
+                message = `${lead.full_name} submitted collaboration proposal from "${company}".`;
+              } else {
+                message = `${lead.full_name} submitted student inquiry for "${lead.interested_course}".`;
+              }
+              
+              currentList.unshift({
+                id,
+                title: isCollab ? 'New Collaboration Lead' : 'New Student Lead',
+                message,
+                category: isCollab ? 'System' : 'Enrollment',
+                read: false,
+                date: 'Just now'
+              });
+              changed = true;
+            }
+          });
+          
+          if (changed) {
+            localStorage.setItem('admin_notifications_list', JSON.stringify(currentList));
+          }
+        }
+      } catch (err) {
+        console.warn('[AdminSidebar] Leads notification sync failed:', err);
+      }
+    };
+
+    const checkAlerts = () => {
+      if (typeof window !== 'undefined') {
+        const saved = localStorage.getItem('admin_notifications_list');
+        if (saved) {
+          try {
+            const list = JSON.parse(saved);
+            const unread = list.some(n => !n.read);
+            setHasUnreadAlerts(unread);
+          } catch (e) {}
+        }
+      }
+    };
+
+    syncLeadsToNotifications();
+    checkAlerts();
+
+    const interval = setInterval(() => {
+      syncLeadsToNotifications();
+      checkAlerts();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('frappe_user');
@@ -210,8 +290,38 @@ export default function AdminSidebar({ isCollapsed = false, onToggleCollapse }) 
               }}
               title={disabled ? "Feature coming soon" : isCollapsed ? label : ""}
             >
-              <Icon size={15} color={active ? T.purple : disabled ? T.dim : T.muted} />
-              {!isCollapsed && <span>{label}</span>}
+              {(() => {
+                const isAlertItem = id === '/admin/alerts';
+                return (
+                  <>
+                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon size={15} color={active ? T.purple : disabled ? T.dim : T.muted} />
+                      {isAlertItem && hasUnreadAlerts && (
+                        <span style={{
+                          position: 'absolute',
+                          top: -2,
+                          right: -2,
+                          width: '6px',
+                          height: '6px',
+                          borderRadius: '50%',
+                          backgroundColor: T.red,
+                          border: `1.5px solid ${T.s1}`
+                        }} />
+                      )}
+                    </div>
+                    {!isCollapsed && <span style={{ marginLeft: 11 }}>{label}</span>}
+                    {!isCollapsed && isAlertItem && hasUnreadAlerts && (
+                      <span style={{
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        backgroundColor: T.red,
+                        marginLeft: 'auto'
+                      }} />
+                    )}
+                  </>
+                );
+              })()}
               {!isCollapsed && disabled && (
                 <span style={{ fontSize: 9, background: T.s3, color: T.dim, padding: '1px 5px', borderRadius: 4, marginLeft: 'auto' }}>
                   Soon

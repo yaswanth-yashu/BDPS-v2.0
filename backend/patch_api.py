@@ -146,7 +146,7 @@ def get_courses_optimized():
     import frappe
     try:
         courses = frappe.get_all("LMS Course", 
-                                 fields=["name", "title", "published", "creation", "category", "short_introduction", "lessons"],
+                                 fields=["name", "title", "published", "creation", "category", "short_introduction", "lessons", "image", "description"],
                                  limit_page_length=100)
         
         enrollment_counts = {}
@@ -163,6 +163,17 @@ def get_courses_optimized():
             
         mapped = []
         for c in courses:
+            # description may be JSON-serialised {"description":..., "pdf":...}
+            import json as _json
+            desc_text = c.description or ""
+            pdf_link = ""
+            if desc_text.strip().startswith("{"):
+                try:
+                    parsed = _json.loads(desc_text)
+                    desc_text = parsed.get("description", "")
+                    pdf_link = parsed.get("pdf", "")
+                except Exception:
+                    pass
             mapped.append({
                 "id": c.name,
                 "title": c.title,
@@ -172,7 +183,10 @@ def get_courses_optimized():
                 "lessonsCount": c.lessons or 0,
                 "enrolled": enrollment_counts.get(c.name, 0),
                 "status": "Published" if c.published else "Draft",
-                "date": c.creation.strftime("%b %d, %Y") if c.creation else ""
+                "date": c.creation.strftime("%b %d, %Y") if c.creation else "",
+                "image": c.image or "",
+                "description": desc_text,
+                "pdf": pdf_link
             })
         return mapped
     except Exception as e:

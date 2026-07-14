@@ -5,12 +5,15 @@ import { usePathname, useRouter } from 'next/navigation';
 import Sidebar from './Sidebar';
 import AdminSidebar from './AdminSidebar';
 import { T } from '@/lib/lms-data';
+import TidioChat from './TidioChat';
 
 export default function LayoutWrapper({ children }) {
   const pathname = usePathname();
   const router = useRouter();
+  const isVisitorPage = pathname === '/' || pathname === '/about' || pathname === '/contact' || pathname.startsWith('/courses');
+  
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!isVisitorPage);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
@@ -152,7 +155,6 @@ export default function LayoutWrapper({ children }) {
   }
 
   const isAuthPage = pathname === '/login' || pathname === '/users' || pathname === '/admin/login' || pathname.startsWith('/auth');
-  const isVisitorPage = pathname === '/' || pathname === '/about' || pathname === '/contact' || pathname.startsWith('/courses');
   const isInstructorPage = pathname.startsWith('/instructor');
 
   // 1. Intercept student page views for onboarding completion
@@ -181,7 +183,12 @@ export default function LayoutWrapper({ children }) {
 
   // Visitor pages, Auth pages, Instructor pages, or unauthenticated users render directly without a sidebar
   if (isVisitorPage || isAuthPage || isInstructorPage || !user) {
-    return <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' }}>{children}</div>;
+    return (
+      <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' }}>
+        {children}
+        {isVisitorPage && <TidioChat />}
+      </div>
+    );
   }
 
   const isAdminRoute = pathname.startsWith('/admin');

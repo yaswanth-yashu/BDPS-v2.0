@@ -440,14 +440,38 @@ export default function AdminLeadsPage() {
                     ? new Date(lead.creation).toLocaleDateString()
                     : lead.created_at ? new Date(lead.created_at).toLocaleDateString() : 'Recent';
 
+                  const isCollab = lead.interested_course && lead.interested_course.includes('Collaboration');
+
                   return (
                     <tr 
                       key={lead.name || lead.id} 
-                      style={{ borderBottom: '1px solid var(--border)', color: 'var(--text)', transition: 'background-color 0.15s' }}
+                      style={{ 
+                        borderBottom: '1px solid var(--border)', 
+                        color: 'var(--text)', 
+                        transition: 'background-color 0.15s',
+                        backgroundColor: isCollab ? 'rgba(16, 185, 129, 0.04)' : 'transparent',
+                        borderLeft: isCollab ? '4px solid #10B981' : 'none'
+                      }}
                       onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--s2)'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = isCollab ? 'rgba(16, 185, 129, 0.04)' : 'transparent'}
                     >
-                      <td style={{ padding: '16px 20px', fontWeight: 600 }}>{lead.full_name}</td>
+                      <td style={{ padding: '16px 20px', fontWeight: 600 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          {lead.full_name}
+                          {isCollab && (
+                            <span style={{
+                              padding: '2px 8px',
+                              borderRadius: '4px',
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              backgroundColor: '#10B981',
+                              color: '#ffffff'
+                            }}>
+                              Collaboration Partner
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td style={{ padding: '16px 20px' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

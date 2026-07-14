@@ -1,25 +1,55 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { MapPin, Phone, Mail, Facebook, Twitter, Linkedin, Youtube, Instagram, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export default function VisitorFooter() {
   const currentYear = new Date().getFullYear();
+  const [cms, setCms] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/visitor/cms')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.config) {
+          setCms(data.config);
+        }
+      })
+      .catch(err => console.error(err));
+  }, []);
+
+  const branding = cms?.branding || {
+    title: 'BDPS Computer Education',
+    shortName: 'BDPS',
+    tagline: 'Empowering Kakinada with professional computer applications and programming literacy since 2006.',
+    phone: '+91 83099 74799',
+    email: 'bdpsdocs@gmail.com',
+    logoText: 'BDPS'
+  };
+
+  const branches = cms?.branches || [
+    {
+      name: 'Kakinada Campus (Corporate HQ)',
+      address: 'Flat No. 1, Sai Prameela Apartment, B-Block, Backside Ulavacharu Restaurant, Nagamallithota Junction, Pithapuram Road, Kakinada - 533003',
+      phone: '+91 83099 74799',
+      email: 'bdpsdocs@gmail.com'
+    }
+  ];
 
   const courseLinks = [
-    { label: 'Full Stack Java Developer', href: '/courses/full-stack-java-online-training' },
-    { label: 'Full Stack Python & Gen AI', href: '/courses/full-stack-python-and-gen-ai-placement-assistance-program-online-training' },
-    { label: 'DevOps with Multi Cloud', href: '/courses/devops-with-multi-cloud-online-training' },
-    { label: 'Full Stack Data Science & AI', href: '/courses/full-stack-data-science-ai-online-training' },
-    { label: 'Cyber Security & Ethical Hacking', href: '/courses/cyber-security-and-ethical-hacking' }
+    { label: 'PGDCA Diploma', href: '/courses' },
+    { label: 'Core Java Certification', href: '/courses' },
+    { label: 'Tally Prime Accounting', href: '/courses' },
+    { label: 'C Language & Web Dev', href: '/courses' },
+    { label: 'Academic Projects Lab', href: '/courses' }
   ];
 
   const quickLinks = [
-    { label: 'Upcoming Batches', href: '/courses?filter=new' },
-    { label: 'About Naresh IT', href: '/about' },
+    { label: 'Upcoming Batches', href: '/courses' },
+    { label: `About ${branding.shortName}`, href: '/about' },
     { label: 'Services Offered', href: '/courses' },
     { label: 'Student Reviews', href: '/' },
-    { label: 'Corporate Training', href: '/contact' },
     { label: 'Contact Us', href: '/contact' }
   ];
 
@@ -50,12 +80,12 @@ export default function VisitorFooter() {
               fontWeight: 800,
               fontSize: '18px'
             }}>
-              N<span style={{ color: 'var(--brand-orange)' }}>IT</span>
+              {branding.logoText.charAt(0)}<span style={{ color: 'var(--brand-orange)' }}>{branding.logoText.slice(1)}</span>
             </div>
-            <span style={{ color: '#ffffff', fontSize: '18px', fontWeight: 800, letterSpacing: '0.5px' }}>Naresh i Technologies</span>
+            <span style={{ color: '#ffffff', fontSize: '18px', fontWeight: 800, letterSpacing: '0.5px' }}>{branding.title}</span>
           </div>
           <p style={{ lineHeight: 1.6, fontSize: '13.5px' }}>
-            NareshIT is the best Software Training Institute in India, offering classroom and online training programs for software development, cloud technologies, devops, data science, and job placement programs.
+            {branding.tagline}
           </p>
           <div style={{ display: 'flex', gap: '12px', marginTop: '10px' }}>
             {[
@@ -99,7 +129,7 @@ export default function VisitorFooter() {
         {/* Column 2: Popular Courses */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <h4 style={{ color: '#ffffff', fontSize: '16px', fontWeight: 700, borderBottom: '2px solid rgba(255,255,255,0.06)', paddingBottom: '10px', width: 'fit-content' }}>
-            Popular Courses
+            Popular Programs
           </h4>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {courseLinks.map((course, idx) => (
@@ -167,22 +197,22 @@ export default function VisitorFooter() {
         {/* Column 4: Address Info */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <h4 style={{ color: '#ffffff', fontSize: '16px', fontWeight: 700, borderBottom: '2px solid rgba(255,255,255,0.06)', paddingBottom: '10px', width: 'fit-content' }}>
-            Contact Us
+            Contact HQ
           </h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
               <MapPin size={18} style={{ color: 'var(--brand-orange)', flexShrink: 0, marginTop: '2px' }} />
               <p style={{ margin: 0, lineHeight: 1.5 }}>
-                2nd Floor, Durga Bhavani Plaza, Ameerpet, Hyderabad, Telangana - 500016
+                {branches[0]?.address}
               </p>
             </div>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
               <Phone size={16} style={{ color: 'var(--brand-orange)' }} />
-              <a href="tel:+918179191999" style={{ color: '#A0AEC0', textDecoration: 'none' }}>+91 8179191999</a>
+              <a href={`tel:${branding.phone}`} style={{ color: '#A0AEC0', textDecoration: 'none' }}>{branding.phone}</a>
             </div>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
               <Mail size={16} style={{ color: 'var(--brand-orange)' }} />
-              <a href="mailto:info@nareshit.com" style={{ color: '#A0AEC0', textDecoration: 'none' }}>info@nareshit.com</a>
+              <a href={`mailto:${branding.email}`} style={{ color: '#A0AEC0', textDecoration: 'none' }}>{branding.email}</a>
             </div>
             <div style={{
               display: 'flex',
@@ -195,7 +225,7 @@ export default function VisitorFooter() {
               marginTop: '10px'
             }}>
               <ShieldCheck size={18} style={{ color: '#48BB78' }} />
-              <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500 }}>Govt. NASSCOM Partner</span>
+              <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500 }}>ISO 9001:2015 Accredited</span>
             </div>
           </div>
         </div>
@@ -215,12 +245,11 @@ export default function VisitorFooter() {
         fontSize: '13px'
       }}>
         <p style={{ margin: 0 }}>
-          &copy; {currentYear} Naresh i Technologies. All Rights Reserved. Designed for LMS & Counseling integration.
+          &copy; {currentYear} {branding.title}. All Rights Reserved.
         </p>
         <div style={{ display: 'flex', gap: '20px' }}>
           <Link href="/about" style={{ color: '#A0AEC0', textDecoration: 'none' }}>Privacy Policy</Link>
           <Link href="/about" style={{ color: '#A0AEC0', textDecoration: 'none' }}>Terms of Service</Link>
-          <Link href="/contact" style={{ color: '#A0AEC0', textDecoration: 'none' }}>Sitemap</Link>
         </div>
       </div>
     </footer>

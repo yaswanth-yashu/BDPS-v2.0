@@ -225,19 +225,65 @@ export default function AdminCoursesPage() {
     });
   };
 
+  const handleImageUpload = async (e, callback) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const token = localStorage.getItem('next_jwt_token');
+      const res = await fetch('/api/admin/cms/upload', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to upload image.');
+      }
+
+      callback(data.url);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
   const handleSaveCourseSubmit = async (e) => {
     e.preventDefault();
     if (!currentCourse.title.trim()) return;
 
+    // Capture image/pdf before async calls — React state may differ after await
+    const savedImage = currentCourse.image || '';
+    const savedPdf = currentCourse.pdf || '';
+    const savedId = currentCourse.id;
+
     if (modalMode === 'create') {
-      await createCourse(currentCourse);
+      const created = await createCourse(currentCourse);
+      // Patch image onto created result in case Frappe didn't echo it back
+      if (created && !created.image && savedImage) {
+        created.image = savedImage;
+        created.pdf = savedPdf;
+      }
     } else {
       await updateCourse(currentCourse.id, currentCourse);
     }
-    
+
+    // getCourses() re-fetches from Frappe which often drops the image field.
+    // Merge the locally-known image URL back in after refresh.
     const fresh = await getCourses();
-    setCourses(fresh);
-    updateChecklist(fresh);
+    const merged = fresh.map(c => {
+      if (c.id === savedId && !c.image && savedImage) {
+        return { ...c, image: savedImage, pdf: savedPdf };
+      }
+      return c;
+    });
+    setCourses(merged);
+    updateChecklist(merged);
     setIsModalOpen(false);
   };
 
@@ -815,22 +861,47 @@ export default function AdminCoursesPage() {
               {/* Course Image URL */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <label style={{ fontSize: 12, fontWeight: 600, color: T.text }}>Course Image URL (optional)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. https://images.unsplash.com/photo-..."
-                  value={currentCourse.image}
-                  onChange={(e) => setCurrentCourse({ ...currentCourse, image: e.target.value })}
-                  style={{
-                    background: T.s2,
-                    border: `1px solid ${T.border}`,
-                    borderRadius: 8,
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    placeholder="e.g. https://images.unsplash.com/photo-..."
+                    value={currentCourse.image}
+                    onChange={(e) => setCurrentCourse({ ...currentCourse, image: e.target.value })}
+                    style={{
+                      flex: 1,
+                      background: T.s2,
+                      border: `1px solid ${T.border}`,
+                      borderRadius: 8,
+                      padding: '9px 12px',
+                      color: T.text,
+                      fontSize: 13,
+                      outline: 'none',
+                      fontFamily: 'inherit'
+                    }}
+                  />
+                  <label style={{
+                    backgroundColor: `${T.purple}15`,
+                    color: T.purple,
                     padding: '9px 12px',
-                    color: T.text,
+                    borderRadius: 8,
                     fontSize: 13,
-                    outline: 'none',
-                    fontFamily: 'inherit'
-                  }}
-                />
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4
+                  }}>
+                    <Upload size={14} /> Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={e => handleImageUpload(e, (url) => {
+                        setCurrentCourse({ ...currentCourse, image: url });
+                      })}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+                </div>
               </div>
 
               {/* Course Materials PDF URL */}

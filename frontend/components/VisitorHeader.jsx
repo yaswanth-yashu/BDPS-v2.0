@@ -11,6 +11,7 @@ export default function VisitorHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [cms, setCms] = useState(null);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -23,6 +24,16 @@ export default function VisitorHeader() {
         } catch (e) {}
       }
     }
+
+    // Fetch CMS settings
+    fetch('/api/visitor/cms')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.config) {
+          setCms(data.config);
+        }
+      })
+      .catch(err => console.error(err));
   }, []);
 
   const handleSearch = (e) => {
@@ -32,48 +43,41 @@ export default function VisitorHeader() {
     }
   };
 
+  const branding = cms?.branding || {
+    title: 'BDPS Computer Education',
+    shortName: 'BDPS',
+    phone: '+91 83099 74799',
+    email: 'bdpsdocs@gmail.com',
+    logoText: 'BDPS'
+  };
+
   const navLinks = [
     {
       title: 'All Courses',
       href: '/courses',
       dropdown: [
-        { label: 'Full Stack Courses', href: '/courses?category=Full Stack' },
-        { label: 'NASSCOM Approved', href: '/courses?category=NASSCOM' },
-        { label: 'Job Placement Programs', href: '/courses?category=Job Placement' },
-        { label: 'Certification Courses', href: '/courses?category=Certification' },
-        { label: 'Trending Courses', href: '/courses?category=Trending' },
-        { label: 'Internships', href: '/courses?category=Internships' }
-      ]
-    },
-    {
-      title: 'Services',
-      href: '/courses',
-      dropdown: [
-        { label: 'Real-Time Projects', href: '/courses?service=projects' },
-        { label: 'Internships Program', href: '/courses?service=internships' },
-        { label: 'Workshops', href: '/courses?service=workshops' },
-        { label: 'Weekend Training', href: '/courses?service=weekend' }
-      ]
-    },
-    {
-      title: 'Training',
-      href: '/courses',
-      dropdown: [
-        { label: 'New Batches', href: '/courses?filter=new' },
-        { label: 'Interview Questions', href: '/about' },
-        { label: 'Technical Blogs', href: '/about' }
+        { label: 'PGDCA Diploma', href: '/courses' },
+        { label: 'Java Certification', href: '/courses' },
+        { label: 'Tally Prime Accounting', href: '/courses' },
+        { label: 'Academic Project Lab', href: '/courses' }
       ]
     },
     {
       title: 'About Us',
       href: '/about',
       dropdown: [
-        { label: 'About Naresh IT', href: '/about' },
-        { label: 'Trainers Profile', href: '/about' },
+        { label: `About ${branding.shortName}`, href: '/about' },
         { label: 'Our Legacy', href: '/about' }
       ]
     },
-    { title: 'Contact', href: '/contact' }
+    {
+      title: 'Contact',
+      href: '/contact',
+      dropdown: [
+        { label: 'Student Inquiry', href: '/contact?type=student' },
+        { label: 'Collaboration', href: '/contact?type=collaboration' }
+      ]
+    }
   ];
 
   return (
@@ -92,19 +96,17 @@ export default function VisitorHeader() {
         position: 'relative'
       }}>
         <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-          <a href="tel:+918179191999" style={{ color: '#ffffff', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = 'var(--brand-orange)'} onMouseLeave={(e) => e.target.style.color = '#ffffff'}>
-            <Phone size={14} style={{ color: 'var(--brand-orange)' }} /> +91 8179191999
+          <a href={`tel:${branding.phone}`} style={{ color: '#ffffff', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = 'var(--brand-orange)'} onMouseLeave={(e) => e.target.style.color = '#ffffff'}>
+            <Phone size={14} style={{ color: 'var(--brand-orange)' }} /> {branding.phone}
           </a>
-          <a href="mailto:info@nareshit.com" style={{ color: '#ffffff', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = 'var(--brand-orange)'} onMouseLeave={(e) => e.target.style.color = '#ffffff'}>
-            <Mail size={14} style={{ color: 'var(--brand-orange)' }} /> info@nareshit.com
+          <a href={`mailto:${branding.email}`} style={{ color: '#ffffff', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = 'var(--brand-orange)'} onMouseLeave={(e) => e.target.style.color = '#ffffff'}>
+            <Mail size={14} style={{ color: 'var(--brand-orange)' }} /> {branding.email}
           </a>
         </div>
         <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }} className="top-bar-links">
-          <Link href="/courses?filter=new" style={{ color: 'rgba(255, 255, 255, 0.85)', textDecoration: 'none', hover: { color: '#ffffff' } }}>New Batches</Link>
+          <Link href="/courses" style={{ color: 'rgba(255, 255, 255, 0.85)', textDecoration: 'none' }}>New Batches</Link>
           <span style={{ color: 'rgba(255, 255, 255, 0.3)' }}>|</span>
           <Link href="/about" style={{ color: 'rgba(255, 255, 255, 0.85)', textDecoration: 'none' }}>Blogs</Link>
-          <span style={{ color: 'rgba(255, 255, 255, 0.3)' }}>|</span>
-          <Link href="/contact" style={{ color: 'rgba(255, 255, 255, 0.85)', textDecoration: 'none' }}>Hire From Us</Link>
         </div>
       </div>
 
@@ -135,13 +137,13 @@ export default function VisitorHeader() {
               fontWeight: 800,
               fontSize: '20px',
               letterSpacing: '0.5px',
-              boxShadow: '0 4px 10px rgba(10, 42, 115, 0.2)'
+              boxShadow: '0 4px 10px rgba(15, 118, 110, 0.2)'
             }}>
-              N<span style={{ color: 'var(--brand-orange)' }}>IT</span>
+              {branding.logoText.charAt(0)}<span style={{ color: 'var(--brand-orange)' }}>{branding.logoText.slice(1)}</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '18px', fontWeight: 800, color: 'var(--brand-blue)', lineHeight: 1.1 }}>Naresh i Technologies</span>
-              <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--muted)', letterSpacing: '1px' }}>SOFTWARE TRAINING INSTITUTE</span>
+              <span style={{ fontSize: '18px', fontWeight: 800, color: 'var(--brand-blue)', lineHeight: 1.1 }}>{branding.title}</span>
+              <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--muted)', letterSpacing: '1px' }}>COMPUTER TRAINING INSTITUTE</span>
             </div>
           </Link>
 

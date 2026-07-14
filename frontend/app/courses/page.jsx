@@ -104,7 +104,7 @@ export default function VisitorCoursesCatalog() {
   }, [allCourses, searchQuery, selectedCategory]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#F8F9FD' }}>
+    <div className="visitor-theme" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <VisitorHeader />
 
       {/* Page Header */}

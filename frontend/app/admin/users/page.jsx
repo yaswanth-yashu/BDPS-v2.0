@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { 
   Users, Search, Filter, AlertCircle, Edit, MapPin, 
-  BookOpen, Star, RefreshCw, X, Check, Save 
+  BookOpen, Star, RefreshCw, X, Check, Save, Trash2 
 } from 'lucide-react';
 import { T } from '@/lib/lms-data';
 import { useMediaQuery, isMobileMQ } from '@/lib/useMediaQuery';
@@ -39,6 +39,18 @@ export default function AdminUsersPage() {
   const [modalLoadingCourses, setModalLoadingCourses] = useState(false);
   const [allCourses, setAllCourses] = useState([]);
   const [userCourses, setUserCourses] = useState([]);
+
+  // Create User Drawer States
+  const [isCreateDrawerOpen, setIsCreateDrawerOpen] = useState(false);
+  const [createEmail, setCreateEmail] = useState('');
+  const [createFirstName, setCreateFirstName] = useState('');
+  const [createLastName, setCreateLastName] = useState('');
+  const [createRole, setCreateRole] = useState('Student');
+  const [createPassword, setCreatePassword] = useState('');
+  const [createLocation, setCreateLocation] = useState('');
+  const [createMode, setCreateMode] = useState('Online');
+  const [createCareerGoal, setCreateCareerGoal] = useState('');
+  const [createBackground, setCreateBackground] = useState('');
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -172,6 +184,85 @@ export default function AdminUsersPage() {
     }
   };
 
+  const handleDeleteUser = async (email) => {
+    if (!window.confirm(`Are you sure you want to permanently delete user: ${email}? This action cannot be undone.`)) {
+      return;
+    }
+    
+    setModalLoading(true);
+    setModalError('');
+    try {
+      const token = localStorage.getItem('next_jwt_token');
+      const res = await fetch('/api/admin/users', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ email })
+      });
+      
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to delete user.');
+      }
+      
+      setSelectedUser(null);
+      fetchUsers();
+    } catch (err) {
+      setModalError(err.message || 'Failed to delete user.');
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const handleCreateUser = async (e) => {
+    e.preventDefault();
+    if (!createEmail || !createFirstName || !createPassword) {
+      setModalError('Please fill in all required fields (Email, First Name, Password).');
+      return;
+    }
+
+    setModalLoading(true);
+    setModalError('');
+
+    try {
+      const token = localStorage.getItem('next_jwt_token');
+      const headers = { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      };
+
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          email: createEmail,
+          first_name: createFirstName,
+          last_name: createLastName,
+          role: createRole,
+          password: createPassword,
+          location: createLocation,
+          mode: createMode,
+          career_goal: createCareerGoal,
+          background: createBackground
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to create user.');
+      }
+
+      setIsCreateDrawerOpen(false);
+      fetchUsers();
+    } catch (err) {
+      setModalError(err.message);
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
   const containerPadding = isMobile ? '70px 16px 32px 16px' : '40px';
 
   return (
@@ -182,22 +273,58 @@ export default function AdminUsersPage() {
       fontFamily: 'var(--font-outfit), sans-serif'
     }}>
       {/* Header Panel */}
-      <div style={{ marginBottom: '24px' }}>
-        <h1 style={{
-          color: T.text,
-          fontSize: isMobile ? '22px' : '28px',
-          fontWeight: 700,
-          margin: 0,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          letterSpacing: '-0.03em'
-        }}>
-          <Users size={28} style={{ color: T.purple }} /> Users Management
-        </h1>
-        <p style={{ color: T.muted, fontSize: '14px', marginTop: '4px', margin: 0 }}>
-          Manage LMS Student profiles, onboarding completions, and study mode settings.
-        </p>
+      <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+        <div>
+          <h1 style={{
+            color: T.text,
+            fontSize: isMobile ? '22px' : '28px',
+            fontWeight: 700,
+            margin: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            letterSpacing: '-0.03em'
+          }}>
+            <Users size={28} style={{ color: T.purple }} /> Users Management
+          </h1>
+          <p style={{ color: T.muted, fontSize: '14px', marginTop: '4px', margin: 0 }}>
+            Manage LMS Student, Instructor, and Admin profiles, onboarding completions, and roles.
+          </p>
+        </div>
+        <button
+          onClick={() => {
+            setCreateEmail('');
+            setCreateFirstName('');
+            setCreateLastName('');
+            setCreateRole('Student');
+            setCreatePassword('');
+            setCreateLocation('');
+            setCreateMode('Online');
+            setCreateCareerGoal('');
+            setCreateBackground('');
+            setModalError('');
+            setIsCreateDrawerOpen(true);
+          }}
+          style={{
+            padding: '10px 18px',
+            borderRadius: '8px',
+            border: 'none',
+            backgroundColor: T.purple,
+            color: '#fff',
+            fontWeight: 650,
+            cursor: 'pointer',
+            fontSize: '13px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)',
+            transition: 'opacity 0.2s'
+          }}
+          onMouseEnter={e => e.currentTarget.style.opacity = 0.9}
+          onMouseLeave={e => e.currentTarget.style.opacity = 1}
+        >
+          <Star size={14} fill="#fff" /> Add New User
+        </button>
       </div>
 
       {/* Control / Filter Bar */}
@@ -423,31 +550,379 @@ export default function AdminUsersPage() {
                       </span>
                     </td>
                     <td style={{ padding: '16px 20px' }}>
-                      <button
-                        onClick={() => openEditModal(user)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: T.purple,
-                          cursor: 'pointer',
-                          padding: '6px',
-                          borderRadius: '6px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          transition: 'background-color 0.2s'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${T.purple}15`}
-                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                        title="Edit User Profile"
-                      >
-                        <Edit size={16} />
-                      </button>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <button
+                          onClick={() => openEditModal(user)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: T.purple,
+                            cursor: 'pointer',
+                            padding: '6px',
+                            borderRadius: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            transition: 'background-color 0.2s'
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${T.purple}15`}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                          title="Edit User Profile"
+                        >
+                          <Edit size={16} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteUser(user.email)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: T.red,
+                            cursor: 'pointer',
+                            padding: '6px',
+                            borderRadius: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            transition: 'background-color 0.2s'
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${T.red}15`}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                          title="Delete User"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* Create User drawer */}
+      {isCreateDrawerOpen && (
+        <div 
+          onClick={() => setIsCreateDrawerOpen(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.45)',
+            zIndex: 1000,
+            display: 'flex',
+            justifyContent: 'flex-end',
+            backdropFilter: 'blur(3px)'
+          }}
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '620px',
+              backgroundColor: 'var(--bg)',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '-8px 0 32px rgba(0,0,0,0.15)',
+              position: 'relative',
+              animation: 'slideIn 0.3s ease-out',
+              color: T.text
+            }}
+          >
+            {/* Drawer Header */}
+            <div style={{
+              padding: '20px 24px',
+              borderBottom: `1px solid ${T.border}`,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Add New User</h3>
+                <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: T.muted }}>Create a new student, instructor, or administrator profile.</p>
+              </div>
+              <button 
+                onClick={() => setIsCreateDrawerOpen(false)} 
+                style={{ background: 'none', border: 'none', color: T.muted, cursor: 'pointer', padding: '4px' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Scrollable Form Content */}
+            <form onSubmit={handleCreateUser} style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }} className="no-scrollbar">
+                {modalError && (
+                  <div style={{ color: 'var(--red)', fontSize: '13px', padding: '10px', borderRadius: '8px', border: '1px solid rgba(245, 91, 107, 0.2)', backgroundColor: 'rgba(245, 91, 107, 0.05)' }}>
+                    {modalError}
+                  </div>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>FIRST NAME *</label>
+                    <input 
+                      type="text"
+                      required
+                      value={createFirstName}
+                      onChange={(e) => setCreateFirstName(e.target.value)}
+                      placeholder="Enter first name"
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: `1px solid ${T.border}`,
+                        backgroundColor: T.s2,
+                        color: T.text,
+                        fontSize: '13.5px'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>LAST NAME</label>
+                    <input 
+                      type="text"
+                      value={createLastName}
+                      onChange={(e) => setCreateLastName(e.target.value)}
+                      placeholder="Enter last name"
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: `1px solid ${T.border}`,
+                        backgroundColor: T.s2,
+                        color: T.text,
+                        fontSize: '13.5px'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>EMAIL ADDRESS *</label>
+                  <input 
+                    type="email"
+                    required
+                    value={createEmail}
+                    onChange={(e) => setCreateEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: `1px solid ${T.border}`,
+                      backgroundColor: T.s2,
+                      color: T.text,
+                      fontSize: '13.5px'
+                    }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '12px' }}>
+                  <div>
+                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>PASSWORD *</label>
+                    <input 
+                      type="text"
+                      required
+                      value={createPassword}
+                      onChange={(e) => setCreatePassword(e.target.value)}
+                      placeholder="Enter password"
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: `1px solid ${T.border}`,
+                        backgroundColor: T.s2,
+                        color: T.text,
+                        fontSize: '13.5px'
+                      }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+                        let pass = '';
+                        for (let i = 0; i < 10; i++) {
+                          pass += chars.charAt(Math.floor(Math.random() * chars.length));
+                        }
+                        setCreatePassword(pass);
+                      }}
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: '8px',
+                        border: `1px solid ${T.border}`,
+                        backgroundColor: T.s1,
+                        color: T.text,
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        height: '36px'
+                      }}
+                    >
+                      Generate
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>ASSIGN ROLE *</label>
+                    <select
+                      value={createRole}
+                      onChange={(e) => setCreateRole(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: `1px solid ${T.border}`,
+                        backgroundColor: T.s2,
+                        color: T.text,
+                        fontSize: '13.5px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <option value="Student">Student</option>
+                      <option value="Instructor">Instructor</option>
+                      <option value="Admin">Administrator</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>STUDY MODE</label>
+                    <select
+                      value={createMode}
+                      onChange={(e) => setCreateMode(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: `1px solid ${T.border}`,
+                        backgroundColor: T.s2,
+                        color: T.text,
+                        fontSize: '13.5px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <option value="Online">Online</option>
+                      <option value="Offline">Offline</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>STUDY LOCATION</label>
+                  <input 
+                    type="text"
+                    value={createLocation}
+                    onChange={(e) => setCreateLocation(e.target.value)}
+                    placeholder="e.g. Ameerpet, Hyderabad"
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: `1px solid ${T.border}`,
+                      backgroundColor: T.s2,
+                      color: T.text,
+                      fontSize: '13.5px'
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>CAREER GOAL</label>
+                  <input 
+                    type="text"
+                    value={createCareerGoal}
+                    onChange={(e) => setCreateCareerGoal(e.target.value)}
+                    placeholder="e.g. Full-stack Developer"
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: `1px solid ${T.border}`,
+                      backgroundColor: T.s2,
+                      color: T.text,
+                      fontSize: '13.5px'
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>EDUCATIONAL / TECHNICAL BACKGROUND</label>
+                  <textarea
+                    value={createBackground}
+                    onChange={(e) => setCreateBackground(e.target.value)}
+                    placeholder="Explain background details..."
+                    rows={3}
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: `1px solid ${T.border}`,
+                      backgroundColor: T.s2,
+                      color: T.text,
+                      fontSize: '13.5px',
+                      resize: 'none',
+                      fontFamily: 'inherit'
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Drawer Footer Actions */}
+              <div style={{
+                padding: '16px 24px',
+                borderTop: `1px solid ${T.border}`,
+                backgroundColor: T.s1,
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '12px',
+                flexShrink: 0
+              }}>
+                <button
+                  type="button"
+                  onClick={() => setIsCreateDrawerOpen(false)}
+                  disabled={modalLoading}
+                  style={{
+                    padding: '10px 20px',
+                    borderRadius: '8px',
+                    border: `1px solid ${T.border}`,
+                    backgroundColor: 'transparent',
+                    color: T.text,
+                    fontWeight: 650,
+                    cursor: 'pointer',
+                    fontSize: '13px'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={modalLoading}
+                  style={{
+                    padding: '10px 20px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    backgroundColor: T.purple,
+                    color: '#fff',
+                    fontWeight: 650,
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <Save size={15} />
+                  {modalLoading ? 'Creating...' : 'Create User'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
@@ -832,6 +1307,35 @@ export default function AdminUsersPage() {
                 gap: '12px',
                 flexShrink: 0
               }}>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteUser(selectedUser.email)}
+                  disabled={modalLoading}
+                  style={{
+                    marginRight: 'auto',
+                    padding: '10px 18px',
+                    borderRadius: '8px',
+                    border: `1px solid ${T.red}40`,
+                    backgroundColor: 'transparent',
+                    color: T.red,
+                    fontWeight: 650,
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    transition: 'all 0.15s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = `${T.red}12`;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'transparent';
+                  }}
+                >
+                  <Trash2 size={14} />
+                  Delete User
+                </button>
                 <button
                   type="button"
                   onClick={() => setSelectedUser(null)}

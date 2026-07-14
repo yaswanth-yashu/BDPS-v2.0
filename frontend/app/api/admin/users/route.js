@@ -293,3 +293,191 @@ except Exception as e:
     return NextResponse.json({ error: 'Internal Server Error', message: err.message }, { status: 500 });
   }
 }
+
+export async function DELETE(request) {
+  try {
+    const body = await request.json();
+    const { email } = body;
+
+    if (!email) {
+      return NextResponse.json({ error: 'Missing user email identifier.' }, { status: 400 });
+    }
+
+    const FRAPPE_URL = process.env.FRAPPE_URL || 'http://lms.localhost:8000';
+
+    const pythonCode = `
+import frappe
+import json
+
+email = ${JSON.stringify(email)}
+
+try:
+    if frappe.db.exists("User", email):
+        # 1. Delete all course enrollments
+        enrollments = frappe.get_all("LMS Enrollment", filters={"member": email}, fields=["name"])
+        for e in enrollments:
+            frappe.delete_doc("LMS Enrollment", e.name, ignore_permissions=True)
+            
+        # 2. Delete the User doc
+        frappe.delete_doc("User", email, ignore_permissions=True)
+        frappe.db.commit()
+        print(json.dumps({"success": True}))
+    else:
+        print(json.dumps({"success": False, "error": "User does not exist"}))
+except Exception as e:
+    print(json.dumps({"success": False, "error": str(e)}))
+`;
+
+    const frappeHeaders = { 'Content-Type': 'application/json' };
+    if (FRAPPE_URL.includes('localhost') || FRAPPE_URL.includes('127.0.0.1') || FRAPPE_URL.includes('backend')) {
+      frappeHeaders['Host'] = 'lms.localhost';
+    }
+
+    const res = await fetch(`${FRAPPE_URL}/api/method/lms.lms.api.execute_py`, {
+      method: 'POST',
+      headers: frappeHeaders,
+      body: JSON.stringify({ code: pythonCode }),
+    });
+
+    const resText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(resText);
+    } catch (e) {
+      console.error('[Admin Users DELETE JSON Parse Error] Raw text:', resText);
+      throw new Error(`Frappe returned non-JSON response (status ${res.status}).`);
+    }
+
+    if (!res.ok) {
+      throw new Error(data.message?.error || 'Failed to execute user deletion.');
+    }
+
+    const executionResultStr = data.message?.output || '';
+    let result = { success: false, error: 'Empty output from script.' };
+    const jsonStart = executionResultStr.indexOf('{"success"');
+    if (jsonStart !== -1) {
+      result = JSON.parse(executionResultStr.substring(jsonStart).trim());
+    }
+
+    if (!result.success) {
+      return NextResponse.json({ error: result.error || 'Failed to delete user.' }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, message: 'User deleted successfully.' });
+  } catch (err) {
+    console.error('[Admin Users DELETE API Error]:', err);
+    return NextResponse.json({ error: 'Internal Server Error', message: err.message }, { status: 500 });
+  }
+}
+
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const { 
+      email, first_name, last_name, role, password, 
+      location, mode, career_goal, background 
+    } = body;
+
+    if (!email || !first_name || !role || !password) {
+      return NextResponse.json({ error: 'Missing required fields (email, first_name, role, password).' }, { status: 400 });
+    }
+
+    const FRAPPE_URL = process.env.FRAPPE_URL || 'http://lms.localhost:8000';
+
+    const pythonCode = `
+import frappe
+from frappe.utils.password import update_password
+import json
+
+email = ${JSON.stringify(email)}
+first_name = ${JSON.stringify(first_name)}
+last_name = ${JSON.stringify(last_name || '')}
+role = ${JSON.stringify(role)}
+password = ${JSON.stringify(password)}
+location = ${JSON.stringify(location || '')}
+mode = ${JSON.stringify(mode || 'Online')}
+career_goal = ${JSON.stringify(career_goal || '')}
+background = ${JSON.stringify(background || '')}
+
+try:
+    if frappe.db.exists("User", email):
+        print(json.dumps({"success": False, "error": "A user with this email already exists."}))
+    else:
+        user = frappe.new_doc("User")
+        user.email = email
+        user.first_name = first_name
+        user.last_name = last_name
+        user.send_welcome_email = 0
+        user.location = location
+        user.mode = mode
+        user.career_goal = career_goal
+        user.background = background
+        user.onboarding_complete = 0
+        
+        # Assign roles
+        roles = ["LMS User"]
+        if role == 'Student':
+            roles.append("LMS Student")
+        elif role == 'Instructor':
+            roles.append("LMS Instructor")
+        elif role == 'Admin':
+            roles.append("System Manager")
+            roles.append("LMS Administrator")
+            
+        for r in roles:
+            user.append("roles", {
+                "role": r
+            })
+            
+        user.insert(ignore_permissions=True)
+        
+        if password:
+            update_password(user=email, pwd=password, logout_all_sessions=False)
+            
+        frappe.db.commit()
+        print(json.dumps({"success": True}))
+except Exception as e:
+    print(json.dumps({"success": False, "error": str(e)}))
+`;
+
+    const frappeHeaders = { 'Content-Type': 'application/json' };
+    if (FRAPPE_URL.includes('localhost') || FRAPPE_URL.includes('127.0.0.1') || FRAPPE_URL.includes('backend')) {
+      frappeHeaders['Host'] = 'lms.localhost';
+    }
+
+    const res = await fetch(`${FRAPPE_URL}/api/method/lms.lms.api.execute_py`, {
+      method: 'POST',
+      headers: frappeHeaders,
+      body: JSON.stringify({ code: pythonCode }),
+    });
+
+    const resText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(resText);
+    } catch (e) {
+      console.error('[Admin Users POST JSON Parse Error] Raw text:', resText);
+      throw new Error(`Frappe returned non-JSON response (status ${res.status}).`);
+    }
+
+    if (!res.ok) {
+      throw new Error(data.message?.error || 'Failed to execute user creation.');
+    }
+
+    const executionResultStr = data.message?.output || '';
+    let result = { success: false, error: 'Empty output from script.' };
+    const jsonStart = executionResultStr.indexOf('{"success"');
+    if (jsonStart !== -1) {
+      result = JSON.parse(executionResultStr.substring(jsonStart).trim());
+    }
+
+    if (!result.success) {
+      return NextResponse.json({ error: result.error || 'Failed to create user.' }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, message: 'User created successfully.' });
+  } catch (err) {
+    console.error('[Admin Users POST API Error]:', err);
+    return NextResponse.json({ error: 'Internal Server Error', message: err.message }, { status: 500 });
+  }
+}

@@ -4,15 +4,15 @@ import { useState, useEffect, useMemo } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen, Brain, Code2, BarChart3, Home, Zap, LogOut, Briefcase, Award, FileText, FolderOpen, Sun, Moon,
-  ChevronLeft, ChevronRight, ChevronDown, Plus, FlaskConical, Dna, Atom
+  ChevronLeft, ChevronRight, ChevronDown, Plus, FlaskConical, Dna, Atom, User
 } from 'lucide-react';
 import { T, getTheme, setTheme } from '@/lib/lms-data';
 import { useMediaQuery, isMobileMQ } from '@/lib/useMediaQuery';
 import MobileNav from './MobileNav';
 
 const NAV = [
-  { id: '/',              Icon: Home,          label: 'Dashboard'     },
-  { id: '/courses',       Icon: BookOpen,      label: 'Courses'       },
+  { id: '/lms',           Icon: Home,          label: 'Dashboard'     },
+  { id: '/lms/courses',   Icon: BookOpen,      label: 'Courses'       },
   { id: '/quizzes',       Icon: Award,         label: 'Quizzes'       },
   { id: '/assignments',   Icon: FileText,      label: 'Assignments'   },
   { id: '/resources',     Icon: FolderOpen,    label: 'Resources'     },
@@ -703,13 +703,29 @@ export default function Sidebar({ isCollapsed = false, onToggleCollapse }) {
       {/* User Profile */}
       <div style={{ padding: '14px 12px', borderTop: `1px solid ${T.border}`, display: 'flex', flexDirection: 'column', alignItems: isCollapsed ? 'center' : 'stretch', gap: 10, flexShrink: 0 }}>
         <div style={{ display: 'flex', flexDirection: isCollapsed ? 'column' : 'row', alignItems: 'center', justifyContent: isCollapsed ? 'center' : 'space-between', width: '100%', gap: isCollapsed ? 12 : 9 }}>
-          <div style={{ display: 'flex', flexDirection: isCollapsed ? 'column' : 'row', alignItems: 'center', gap: isCollapsed ? 6 : 9 }}>
+          <div 
+            onClick={() => router.push('/profile')}
+            style={{ 
+              display: 'flex', 
+              flexDirection: isCollapsed ? 'column' : 'row', 
+              alignItems: 'center', 
+              gap: isCollapsed ? 6 : 9,
+              cursor: 'pointer',
+              padding: '6px 8px',
+              borderRadius: '8px',
+              transition: 'background-color 0.2s',
+              flex: 1,
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = `${T.purple}12`; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+            title="View Profile"
+          >
             <div style={{ width: 30, height: 30, borderRadius: '50%', background: `${T.purple}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: T.purple, fontWeight: 700, flexShrink: 0 }}>
               {getInitials(user?.name)}
             </div>
             {!isCollapsed && (
-              <div>
-                <div style={{ color: T.text, fontSize: 13, fontWeight: 500 }}>{user?.name || 'Student'}</div>
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ color: T.text, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100px' }}>{user?.name || 'Student'}</div>
                 <div style={{ color: T.muted, fontSize: 11 }}>Free Plan</div>
               </div>
             )}

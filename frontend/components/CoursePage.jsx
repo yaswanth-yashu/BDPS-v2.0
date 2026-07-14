@@ -43,14 +43,16 @@ export default function CoursePage() {
   // Fetch courses and load completion progress
   useEffect(() => {
     let email = '';
+    let role = '';
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('frappe_user');
       if (stored) {
         try {
           const user = JSON.parse(stored);
-          if (user && user.email) {
-            email = user.email;
-            setUserEmail(user.email);
+          if (user) {
+            email = user.email || '';
+            role = user.role || '';
+            setUserEmail(email);
           }
         } catch (e) {}
       }
@@ -62,8 +64,14 @@ export default function CoursePage() {
           getCourses(),
           email ? getStudentEnrollments(email) : Promise.resolve([])
         ]);
-        // Students only see Published courses
-        const published = list.filter(c => c.status === 'Published');
+        
+        let published = list.filter(c => c.status === 'Published');
+        
+        // Filter to only display courses allocated to this student by the admin
+        if (role === 'Student') {
+          published = published.filter(c => enrollments.includes(c.id));
+        }
+
         setCourses(published);
         setEnrolledCourseIds(enrollments || []);
 

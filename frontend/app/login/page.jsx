@@ -69,7 +69,7 @@ export default function LoginPage() {
       if (user.role === 'Administrator') {
         router.replace('/admin');
       } else {
-        router.replace('/');
+        router.replace('/lms');
       }
     } catch (err) {
       setError(err.message || 'Invalid email or password.');

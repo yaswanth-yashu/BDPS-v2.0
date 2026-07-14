@@ -71,7 +71,8 @@ export default function AuthCallback() {
           email: userDoc.email,
           username: userDoc.email,
           name: userDoc.full_name || `${userDoc.first_name || ''} ${userDoc.last_name || ''}`.trim() || userDoc.email,
-          role
+          role,
+          onboarding_complete: userDoc.onboarding_complete === 1 ? 1 : 0
         };
         
         setStatus('Synchronizing course progress...');
@@ -96,7 +97,7 @@ export default function AuthCallback() {
         
         // Redirect to student workspace
         setTimeout(() => {
-          router.replace('/');
+          router.replace('/lms');
         }, 800);
         
       } catch (err) {

@@ -212,8 +212,15 @@ while True:
         touch "$MIGRATE_LOCK"
         echo "Migration and seeding locked. Future restarts will bypass this step."
     else
-        echo "Database has already been migrated. Skipping bench migrate. (Delete $MIGRATE_LOCK to force)."
+        echo "Database has already been migrated. Skipping bench migrate."
     fi
+
+    # Set lms.localhost as default site to handle multi-tenant proxy routing
+    bench use lms.localhost || true
+
+    echo "Running custom user fields registration..."
+    bench --site lms.localhost execute "exec(open('/workspace/add_user_fields.py').read())" || true
+
     # Restore Procfile web service to default (no host arguments, only port)
     sed -i 's/bench serve.*/bench serve --port 8000/g' ./Procfile
     

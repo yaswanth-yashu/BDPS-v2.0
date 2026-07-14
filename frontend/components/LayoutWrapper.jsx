@@ -93,6 +93,16 @@ export default function LayoutWrapper({ children }) {
             router.replace('/lms');
             return;
           }
+          if (pathname === '/') {
+            setLoading(true);
+            router.replace('/lms');
+            return;
+          }
+          if (pathname === '/courses') {
+            setLoading(true);
+            router.replace('/lms/courses');
+            return;
+          }
         }
       }
     }
@@ -196,6 +206,11 @@ function OnboardingOverlay({ user, onComplete }) {
   const [mode, setMode] = useState('Online');
   const [careerGoal, setCareerGoal] = useState('');
   const [background, setBackground] = useState('');
+  const [highestQualification, setHighestQualification] = useState('');
+  const [passingYear, setPassingYear] = useState('');
+  const [institution, setInstitution] = useState('');
+  const [dob, setDob] = useState('');
+  const [gender, setGender] = useState('Male');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -218,7 +233,12 @@ function OnboardingOverlay({ user, onComplete }) {
           location,
           mode,
           career_goal: careerGoal,
-          background
+          background,
+          highest_qualification: highestQualification,
+          passing_year: passingYear,
+          institution,
+          dob: dob || null,
+          gender
         })
       });
 
@@ -237,17 +257,34 @@ function OnboardingOverlay({ user, onComplete }) {
 
   return (
     <div style={{
-      maxWidth: '500px',
+      maxWidth: '520px',
       width: '100%',
       backgroundColor: 'var(--s1)',
       border: '1px solid var(--border)',
       borderRadius: '16px',
       padding: '36px',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
+      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+      fontFamily: 'var(--font-outfit), sans-serif'
     }}>
       <div style={{ marginBottom: '24px', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>Welcome to Vyomanta LMS</h2>
-        <p style={{ color: 'var(--muted)', fontSize: '13.5px', marginTop: '6px' }}>Let's finish setting up your account profile.</p>
+        <h2 style={{ fontSize: '22px', fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>Welcome to Vyomanta LMS</h2>
+        <p style={{ color: 'var(--muted)', fontSize: '13.5px', marginTop: '6px', margin: 0 }}>Let's finish setting up your account profile.</p>
+        
+        {/* Step Indicator Banners */}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '16px' }}>
+          {[1, 2, 3].map((s) => (
+            <div 
+              key={s} 
+              style={{
+                width: '32px',
+                height: '4px',
+                borderRadius: '2px',
+                backgroundColor: step >= s ? 'var(--accent)' : 'var(--border)',
+                transition: 'background-color 0.3s'
+              }}
+            />
+          ))}
+        </div>
       </div>
 
       {error && (
@@ -256,28 +293,53 @@ function OnboardingOverlay({ user, onComplete }) {
         </div>
       )}
 
-      {step === 1 ? (
+      {step === 1 && (
         <div>
-          <p style={{ fontSize: '14.5px', lineHeight: '1.6', color: 'var(--text)', marginBottom: '24px' }}>
-            Hi <strong>{user.name || 'Student'}</strong>! To unlock your course dashboard and connect with instructors, please fill in your location and preferred method of study.
+          <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)', marginBottom: '20px' }}>
+            Hi <strong>{user.name || 'Student'}</strong>! Let's start with your basic personal details.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '28px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div>
+                <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>DATE OF BIRTH</label>
+                <input
+                  type="date"
+                  required
+                  value={dob}
+                  onChange={(e) => setDob(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>GENDER</label>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px', cursor: 'pointer' }}
+                >
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>YOUR CURRENT CITY / LOCATION</label>
+              <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>YOUR CURRENT CITY / LOCATION</label>
               <input
                 type="text"
-                placeholder="e.g. Ameerpet, Hyderabad"
+                placeholder="e.g. Hyderabad, India"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px' }}
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>STUDY MODE</label>
+              <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>STUDY MODE</label>
               <select
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
-                style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px' }}
+                style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px', cursor: 'pointer' }}
               >
                 <option value="Online">Online</option>
                 <option value="Offline">Offline</option>
@@ -288,14 +350,76 @@ function OnboardingOverlay({ user, onComplete }) {
             onClick={() => setStep(2)}
             style={{ width: '100%', padding: '12px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--accent)', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
           >
-            Next
+            Next: Educational Details
           </button>
         </div>
-      ) : (
+      )}
+
+      {step === 2 && (
+        <div>
+          <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)', marginBottom: '20px' }}>
+            Great. Now enter your highest academic qualifications and institution.
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '28px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
+              <div>
+                <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>HIGHEST QUALIFICATION</label>
+                <input
+                  type="text"
+                  placeholder="e.g. B.Tech (CSE), BCA"
+                  value={highestQualification}
+                  onChange={(e) => setHighestQualification(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>PASSING YEAR</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 2025"
+                  value={passingYear}
+                  onChange={(e) => setPassingYear(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px' }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>INSTITUTION / UNIVERSITY</label>
+              <input
+                type="text"
+                placeholder="e.g. Osmania University"
+                value={institution}
+                onChange={(e) => setInstitution(e.target.value)}
+                style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px' }}
+              />
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <button
+              onClick={() => setStep(1)}
+              style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'transparent', color: 'var(--text)', fontWeight: 600, cursor: 'pointer' }}
+            >
+              Back
+            </button>
+            <button
+              onClick={() => setStep(3)}
+              style={{ flex: 1, padding: '12px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--accent)', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
+            >
+              Next: Goals & Experience
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
         <form onSubmit={handleSubmit}>
+          <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)', marginBottom: '20px' }}>
+            Almost done! Tell us about your goals and technical experience.
+          </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '28px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>WHAT IS YOUR MAIN CAREER GOAL?</label>
+              <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>WHAT IS YOUR MAIN CAREER GOAL?</label>
               <input
                 type="text"
                 placeholder="e.g. Full-stack Python Developer"
@@ -305,20 +429,20 @@ function OnboardingOverlay({ user, onComplete }) {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>TELL US ABOUT YOUR ACADEMIC/PROFESSIONAL BACKGROUND</label>
+              <label style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'block', marginBottom: '6px' }}>ACADEMIC OR TECHNICAL BACKGROUND DESCRIPTION</label>
               <textarea
-                placeholder="e.g. Completed BCA in 2025, beginner in HTML/CSS."
+                placeholder="e.g. Knows basic HTML/CSS, done some python hello-world examples."
                 value={background}
                 onChange={(e) => setBackground(e.target.value)}
                 rows={3}
-                style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px', resize: 'vertical' }}
+                style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--s2)', color: 'var(--text)', fontSize: '13.5px', resize: 'none', fontFamily: 'inherit' }}
               />
             </div>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => setStep(2)}
               style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'transparent', color: 'var(--text)', fontWeight: 600, cursor: 'pointer' }}
             >
               Back

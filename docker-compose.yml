@@ -51,6 +51,10 @@ services:
     depends_on:
       - tidb
       - redis
+    networks:
+      default:
+        aliases:
+          - lms.localhost
 
   frontend:
     build:
@@ -69,7 +73,7 @@ services:
       - WATCHPACK_POLLING=true
       - NEXTAUTH_SECRET=local_nextauth_secret_key_1234567890
       - NEXT_PUBLIC_WS_URL=ws://localhost:3000
-      - FRAPPE_URL=http://backend:8000
+      - FRAPPE_URL=http://lms.localhost:8000
       - NEXT_PUBLIC_FRAPPE_URL=http://localhost:8000
       - DB_HOST=tidb
       - DB_PORT=4000

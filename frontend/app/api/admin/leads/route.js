@@ -76,3 +76,72 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Failed to retrieve leads', message: err.message }, { status: 500 });
   }
 }
+
+function generateName() {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let name = '';
+  for (let i = 0; i < 10; i++) {
+    name += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return name;
+}
+
+export async function POST(request) {
+  const adminEmail = await verifyAdminRole(request);
+  if (!adminEmail) {
+    return NextResponse.json({ error: 'Unauthorized: Administrator access required' }, { status: 403 });
+  }
+
+  try {
+    const body = await request.json();
+    const { full_name, email, phone, interested_course, location, mode, message, status } = body;
+
+    if (!full_name || !email) {
+      return NextResponse.json({ error: 'Full name and email are required.' }, { status: 400 });
+    }
+
+    const db = frappePool();
+    const name = generateName();
+    const creation = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+    await db.query(
+      `INSERT INTO \`tabLMS Lead\` 
+       (name, creation, modified, modified_by, owner, docstatus, idx, 
+        full_name, email, phone, interested_course, location, mode, message, status)
+       VALUES (?, ?, ?, 'Administrator', 'Administrator', 0, 0, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name, creation, creation,
+        full_name, email, phone || null, interested_course || null, location || null, mode || 'Online', message || null, status || 'Pending'
+      ]
+    );
+
+    return NextResponse.json({ success: true, name });
+  } catch (err) {
+    console.error('[Add Lead API Error]:', err);
+    return NextResponse.json({ error: 'Failed to add lead', message: err.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(request) {
+  const adminEmail = await verifyAdminRole(request);
+  if (!adminEmail) {
+    return NextResponse.json({ error: 'Unauthorized: Administrator access required' }, { status: 403 });
+  }
+
+  try {
+    const url = new URL(request.url);
+    const name = url.searchParams.get('id');
+
+    if (!name) {
+      return NextResponse.json({ error: 'Missing lead ID parameter.' }, { status: 400 });
+    }
+
+    const db = frappePool();
+    await db.query('DELETE FROM `tabLMS Lead` WHERE name = ?', [name]);
+
+    return NextResponse.json({ success: true, message: 'Lead successfully deleted.' });
+  } catch (err) {
+    console.error('[Delete Lead API Error]:', err);
+    return NextResponse.json({ error: 'Failed to delete lead', message: err.message }, { status: 500 });
+  }
+}

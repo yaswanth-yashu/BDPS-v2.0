@@ -1,0 +1,4 @@
+{
+  "status": 200,
+  "response": "{\"message\":{\"output\":\"Registering custom fields on User DocType...\\nSkipping custom field (already exists): location\\nSkipping custom field (already exists): mode\\nSkipping custom field (already exists): career_goal\\nSkipping custom field (already exists): background\\nSkipping custom field (already exists): onboarding_complete\\nSkipping custom field (already exists): highest_qualification\\nSkipping custom field (already exists): passing_year\\nSkipping custom field (already exists): institution\\nSkipping custom field (already exists): dob\\nSkipping custom field (already exists): gender\\nAll custom fields successfully registered and database table synced!\\n\",\"result\":\"\"}}"
+}

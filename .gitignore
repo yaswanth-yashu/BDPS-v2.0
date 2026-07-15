@@ -65,6 +65,7 @@ backend/mariadb-data/
 backend/redis-data/
 backend/frappe-bench-data/
 backend/.env
+backend/.env.production
 
 # Local scratch files & developer scripts
 payload.json

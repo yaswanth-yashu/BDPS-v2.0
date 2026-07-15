@@ -4,16 +4,12 @@ import pool from '@/lib/db';
 
 export async function POST(request) {
   try {
-    // 1. Authenticate Request
+    // 1. Authenticate Request from Authorization header ONLY (CSRF Protection)
     const authHeader = request.headers.get('Authorization');
-    let token = request.cookies.get('next_jwt_token')?.value;
-    if (!token && authHeader?.startsWith('Bearer ')) {
-      token = authHeader.substring(7);
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json({ error: 'Unauthorized: Bearer token missing from Authorization header.' }, { status: 401 });
     }
-    
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized: Session token missing.' }, { status: 401 });
-    }
+    const token = authHeader.substring(7);
     
     const payload = verifyJwt(token);
     if (!payload || payload.role !== 'Administrator') {

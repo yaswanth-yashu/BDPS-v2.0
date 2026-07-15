@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Star, Clock, User, Search, Filter, BookOpen } from 'lucide-react';
@@ -18,7 +18,7 @@ const CATEGORIES = [
   'Internships'
 ];
 
-export default function VisitorCoursesCatalog() {
+function VisitorCoursesCatalogContent() {
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get('search') || '';
   const initialCategory = searchParams.get('category') || 'All';
@@ -351,5 +351,17 @@ export default function VisitorCoursesCatalog() {
         }
       `}} />
     </div>
+  );
+}
+
+export default function VisitorCoursesCatalog() {
+  return (
+    <Suspense fallback={
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
+        <div style={{ width: '40px', height: '40px', borderRadius: '50%', border: '3px solid var(--border)', borderTopColor: 'var(--accent)', animation: 'spin 1s linear infinite' }} />
+      </div>
+    }>
+      <VisitorCoursesCatalogContent />
+    </Suspense>
   );
 }

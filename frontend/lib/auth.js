@@ -21,8 +21,11 @@ export function verifyJwt(token) {
       return null;
     }
     
-    // Compute expected signature
-    const secret = process.env.JWT_SECRET || process.env.ENCRYPTION_KEY || '8kAnz-VWclIhMghrU8g_39K2setlLtLR_9PJL1BjRxY=';
+    const secret = process.env.JWT_SECRET || process.env.ENCRYPTION_KEY;
+    if (!secret) {
+      console.error("[Auth] Fatal Error: JWT_SECRET or ENCRYPTION_KEY is missing. Refusing signature verification.");
+      return null;
+    }
     const msg = `${headerB64}.${payloadB64}`;
     const expectedSig = crypto.createHmac('sha256', secret)
       .update(msg, 'utf8')

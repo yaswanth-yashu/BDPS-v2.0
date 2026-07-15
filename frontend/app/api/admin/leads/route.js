@@ -24,12 +24,13 @@ function frappePool() {
 }
 
 async function verifyAdminRole(request) {
-  // 1. Get token from cookies or Authorization header
-  let token = request.cookies.get('next_jwt_token')?.value;
-  if (!token) {
-    const auth = request.headers.get('Authorization');
-    if (auth?.startsWith('Bearer ')) token = auth.substring(7);
+  // 1. Get token from Authorization header ONLY (CSRF Protection)
+  const auth = request.headers.get('Authorization');
+  if (!auth || !auth.startsWith('Bearer ')) {
+    console.log('[Leads Auth Debug] Access Denied: No Bearer JWT token in Authorization header.');
+    return null;
   }
+  const token = auth.substring(7);
 
   console.log('[Leads Auth Debug] Extracted JWT token:', token ? 'Present' : 'Null');
   if (!token) {

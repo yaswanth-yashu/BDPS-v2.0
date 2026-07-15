@@ -1,12 +1,12 @@
 // app/auth/callback/page.js
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { GraduationCap } from 'lucide-react';
 import { T } from '@/lib/lms-data';
 
-export default function AuthCallback() {
+function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState('Verifying your Google session...');
@@ -165,5 +165,31 @@ export default function AuthCallback() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function AuthCallback() {
+  return (
+    <Suspense fallback={
+      <div style={{
+        display: 'flex',
+        minHeight: '100vh',
+        background: 'radial-gradient(circle at center, #0F132A 0%, #07080F 100%)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: '#DDE3F2'
+      }}>
+        <div style={{
+          width: 24,
+          height: 24,
+          borderRadius: '50%',
+          border: '2px solid rgba(255,255,255,0.1)',
+          borderTopColor: '#5B8CF8',
+          animation: 'spin 1s linear infinite'
+        }} />
+      </div>
+    }>
+      <AuthCallbackContent />
+    </Suspense>
   );
 }

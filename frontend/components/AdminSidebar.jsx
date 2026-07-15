@@ -108,7 +108,7 @@ export default function AdminSidebar({ isCollapsed = false, onToggleCollapse }) 
     const interval = setInterval(() => {
       syncLeadsToNotifications();
       checkAlerts();
-    }, 5000);
+    }, 30000);
 
     return () => clearInterval(interval);
   }, []);

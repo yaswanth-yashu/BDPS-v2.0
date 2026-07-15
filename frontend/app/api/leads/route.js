@@ -68,7 +68,11 @@ export async function POST(request) {
       saved_to_db: dbSuccess
     };
 
+    // Cap the memory buffer size to 200 to prevent OOM memory leak crashes
     global.leadsBackup.push(leadRecord);
+    if (global.leadsBackup.length > 200) {
+      global.leadsBackup.shift();
+    }
 
     return NextResponse.json({
       success: true,
@@ -82,27 +86,3 @@ export async function POST(request) {
   }
 }
 
-export async function GET() {
-  // Returns all captured leads (useful for admin leads panel integration verification)
-  try {
-    let dbLeads = [];
-    try {
-      const [rows] = await frappePool.query('SELECT * FROM `tabLMS Lead` ORDER BY creation DESC');
-      dbLeads = rows;
-    } catch (e) {
-      console.warn('Could not query leads table, returning memory cache:', e);
-    }
-
-    // Merge database leads with in-memory backups
-    const memoryOnlyLeads = global.leadsBackup.filter(mLead => !mLead.saved_to_db);
-    const combined = [...dbLeads, ...memoryOnlyLeads];
-
-    return NextResponse.json({
-      success: true,
-      count: combined.length,
-      leads: combined
-    });
-  } catch (err) {
-    return NextResponse.json({ error: 'Failed to retrieve leads', message: err.message }, { status: 500 });
-  }
-}

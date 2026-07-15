@@ -67,6 +67,8 @@ services:
       - ./frontend:/app
       # Prevent host's node_modules (e.g. Windows ones) from overwriting container's Linux node_modules
       - /app/node_modules
+      # Prevent host's .next folder from overwriting/contaminating container's Next.js build cache
+      - /app/.next
     environment:
       - NODE_ENV=development
       - PORT=3000

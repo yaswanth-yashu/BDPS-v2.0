@@ -77,7 +77,15 @@ except Exception as e:
       const [userRows] = await db.query(
         `SELECT DISTINCT u.name, u.email, u.first_name, u.last_name, u.creation, 
                u.location, u.mode, u.career_goal, u.background, u.onboarding_complete,
-               u.highest_qualification, u.passing_year, u.institution, u.dob, u.gender
+               u.highest_qualification, u.passing_year, u.institution, u.dob, u.gender,
+               u.branch, u.course_name, u.passport_photo, u.father_husband_name,
+               u.local_address, u.permanent_address, u.phone_number, u.nationality, u.state,
+               u.employment_status, u.marital_status, u.education_history, u.place,
+               u.application_date, u.signature,
+               u.registration_number, u.receipt_number, u.batch_time, u.duration,
+               u.date_of_admission, u.date_of_commencement, u.total_fees, u.registration_fees,
+               u.installment_1, u.installment_2, u.installment_3, u.installment_4,
+               u.installment_5, u.installment_6, u.installment_7
         FROM \`tabUser\` u
         WHERE u.email = ? LIMIT 1`,
         [emailParam]
@@ -110,7 +118,15 @@ except Exception as e:
     let query = `
       SELECT DISTINCT u.name, u.email, u.first_name, u.last_name, u.creation, 
              u.location, u.mode, u.career_goal, u.background, u.onboarding_complete,
-             u.highest_qualification, u.passing_year, u.institution, u.dob, u.gender
+             u.highest_qualification, u.passing_year, u.institution, u.dob, u.gender,
+             u.branch, u.course_name, u.passport_photo, u.father_husband_name,
+             u.local_address, u.permanent_address, u.phone_number, u.nationality, u.state,
+             u.employment_status, u.marital_status, u.education_history, u.place,
+             u.application_date, u.signature,
+             u.registration_number, u.receipt_number, u.batch_time, u.duration,
+             u.date_of_admission, u.date_of_commencement, u.total_fees, u.registration_fees,
+             u.installment_1, u.installment_2, u.installment_3, u.installment_4,
+             u.installment_5, u.installment_6, u.installment_7
       FROM \`tabUser\` u
     `;
     const conditions = [];
@@ -176,7 +192,15 @@ export async function PUT(request) {
     const body = await request.json();
     const { 
       email, location, mode, career_goal, background, onboarding_complete, password,
-      highest_qualification, passing_year, institution, dob, gender, enrolled_courses
+      highest_qualification, passing_year, institution, dob, gender, enrolled_courses,
+      branch, course_name, passport_photo, father_husband_name,
+      local_address, permanent_address, phone_number, nationality, state,
+      employment_status, marital_status, education_history, place,
+      application_date, signature,
+      registration_number, receipt_number, batch_time, duration,
+      date_of_admission, date_of_commencement, total_fees, registration_fees,
+      installment_1, installment_2, installment_3, installment_4,
+      installment_5, installment_6, installment_7
     } = body;
 
     if (!email) {
@@ -184,6 +208,8 @@ export async function PUT(request) {
     }
 
     const FRAPPE_URL = process.env.FRAPPE_URL || 'http://lms.localhost:8000';
+
+    const onboardingCompleteVal = (onboarding_complete == 1 || onboarding_complete === true) ? 1 : 0;
 
     // 2. Build Python script to execute profile update, password reset, and course sync natively in Frappe
     const pythonCode = `
@@ -196,7 +222,7 @@ location = ${JSON.stringify(location || '')}
 mode = ${JSON.stringify(mode || 'Online')}
 career_goal = ${JSON.stringify(career_goal || '')}
 background = ${JSON.stringify(background || '')}
-onboarding_complete = ${onboarding_complete ? 1 : 0}
+onboarding_complete = ${onboardingCompleteVal}
 password = ${JSON.stringify(password || '')}
 highest_qualification = ${JSON.stringify(highest_qualification || '')}
 passing_year = ${JSON.stringify(passing_year || '')}
@@ -204,6 +230,39 @@ institution = ${JSON.stringify(institution || '')}
 dob = ${JSON.stringify(dob || '')}
 gender = ${JSON.stringify(gender || 'Male')}
 enrolled_courses = ${JSON.stringify(enrolled_courses || [])}
+
+branch = ${JSON.stringify(branch || '')}
+course_name = ${JSON.stringify(course_name || '')}
+passport_photo = ${JSON.stringify(passport_photo || '')}
+father_husband_name = ${JSON.stringify(father_husband_name || '')}
+local_address = ${JSON.stringify(local_address || '')}
+permanent_address = ${JSON.stringify(permanent_address || '')}
+phone_number = ${JSON.stringify(phone_number || '')}
+nationality = ${JSON.stringify(nationality || 'Indian')}
+state = ${JSON.stringify(state || '')}
+employment_status = ${JSON.stringify(employment_status || 'Unemployed')}
+marital_status = ${JSON.stringify(marital_status || 'Unmarried')}
+education_history = ${JSON.stringify(typeof education_history === 'string' ? education_history : JSON.stringify(education_history || []))}
+place = ${JSON.stringify(place || '')}
+application_date = ${JSON.stringify(application_date || '')}
+signature = ${JSON.stringify(signature || '')}
+
+registration_number = ${JSON.stringify(registration_number || '')}
+receipt_number = ${JSON.stringify(receipt_number || '')}
+batch_time = ${JSON.stringify(batch_time || '')}
+duration = ${JSON.stringify(duration || '')}
+date_of_admission = ${JSON.stringify(date_of_admission || '')}
+date_of_commencement = ${JSON.stringify(date_of_commencement || '')}
+
+total_fees = ${parseFloat(total_fees) || 0.0}
+registration_fees = ${parseFloat(registration_fees) || 0.0}
+installment_1 = ${parseFloat(installment_1) || 0.0}
+installment_2 = ${parseFloat(installment_2) || 0.0}
+installment_3 = ${parseFloat(installment_3) || 0.0}
+installment_4 = ${parseFloat(installment_4) || 0.0}
+installment_5 = ${parseFloat(installment_5) || 0.0}
+installment_6 = ${parseFloat(installment_6) || 0.0}
+installment_7 = ${parseFloat(installment_7) || 0.0}
 
 try:
     if frappe.db.exists("User", email):
@@ -218,6 +277,40 @@ try:
         user.institution = institution
         user.dob = dob if dob else None
         user.gender = gender
+        
+        user.branch = branch
+        user.course_name = course_name
+        user.passport_photo = passport_photo
+        user.father_husband_name = father_husband_name
+        user.local_address = local_address
+        user.permanent_address = permanent_address
+        user.phone_number = phone_number
+        user.nationality = nationality
+        user.state = state
+        user.employment_status = employment_status
+        user.marital_status = marital_status
+        user.education_history = education_history
+        user.place = place
+        user.application_date = application_date if application_date else None
+        user.signature = signature
+        
+        user.registration_number = registration_number
+        user.receipt_number = receipt_number
+        user.batch_time = batch_time
+        user.duration = duration
+        user.date_of_admission = date_of_admission if date_of_admission else None
+        user.date_of_commencement = date_of_commencement if date_of_commencement else None
+        
+        user.total_fees = total_fees
+        user.registration_fees = registration_fees
+        user.installment_1 = installment_1
+        user.installment_2 = installment_2
+        user.installment_3 = installment_3
+        user.installment_4 = installment_4
+        user.installment_5 = installment_5
+        user.installment_6 = installment_6
+        user.installment_7 = installment_7
+        
         user.save(ignore_permissions=True)
         
         # Sync LMS Course Enrollments

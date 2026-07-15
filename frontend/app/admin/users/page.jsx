@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { 
   Users, Search, Filter, AlertCircle, Edit, MapPin, 
-  BookOpen, Star, RefreshCw, X, Check, Save, Trash2 
+  BookOpen, Star, RefreshCw, X, Check, Save, Trash2, Printer 
 } from 'lucide-react';
 import { T } from '@/lib/lms-data';
 import { useMediaQuery, isMobileMQ } from '@/lib/useMediaQuery';
@@ -51,6 +51,40 @@ export default function AdminUsersPage() {
   const [createMode, setCreateMode] = useState('Online');
   const [createCareerGoal, setCreateCareerGoal] = useState('');
   const [createBackground, setCreateBackground] = useState('');
+
+  // Admission & Office-Use States
+  const [editBranch, setEditBranch] = useState('Hyderabad');
+  const [editCourseName, setEditCourseName] = useState('PGDCA');
+  const [editPassportPhoto, setEditPassportPhoto] = useState('');
+  const [editFatherHusbandName, setEditFatherHusbandName] = useState('');
+  const [editLocalAddress, setEditLocalAddress] = useState('');
+  const [editPermanentAddress, setEditPermanentAddress] = useState('');
+  const [editPhoneNumber, setEditPhoneNumber] = useState('');
+  const [editNationality, setEditNationality] = useState('Indian');
+  const [editStateField, setEditStateField] = useState('');
+  const [editEmploymentStatus, setEditEmploymentStatus] = useState('Unemployed');
+  const [maritalStatusEdit, setMaritalStatusEdit] = useState('Unmarried');
+  const [editEducationHistory, setEditEducationHistory] = useState([]);
+  const [editPlace, setEditPlace] = useState('');
+  const [editApplicationDate, setEditApplicationDate] = useState('');
+  const [editSignature, setEditSignature] = useState('');
+
+  const [editRegistrationNumber, setEditRegistrationNumber] = useState('');
+  const [editReceiptNumber, setEditReceiptNumber] = useState('');
+  const [editBatchTime, setEditBatchTime] = useState('');
+  const [editDuration, setEditDuration] = useState('');
+  const [editDateOfAdmission, setEditDateOfAdmission] = useState('');
+  const [editDateOfCommencement, setEditDateOfCommencement] = useState('');
+
+  const [editTotalFees, setEditTotalFees] = useState(0.0);
+  const [editRegistrationFees, setEditRegistrationFees] = useState(0.0);
+  const [editInstallment1, setEditInstallment1] = useState(0.0);
+  const [editInstallment2, setEditInstallment2] = useState(0.0);
+  const [editInstallment3, setEditInstallment3] = useState(0.0);
+  const [editInstallment4, setEditInstallment4] = useState(0.0);
+  const [editInstallment5, setEditInstallment5] = useState(0.0);
+  const [editInstallment6, setEditInstallment6] = useState(0.0);
+  const [editInstallment7, setEditInstallment7] = useState(0.0);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -108,7 +142,7 @@ export default function AdminUsersPage() {
     setEditMode(user.mode || 'Online');
     setEditCareerGoal(user.career_goal || '');
     setEditBackground(user.background || '');
-    setEditOnboardingComplete(user.onboarding_complete === 1);
+    setEditOnboardingComplete(user.onboarding_complete == 1 || user.onboarding_complete === true);
     setEditHighestQualification(user.highest_qualification || '');
     setEditPassingYear(user.passing_year || '');
     setEditInstitution(user.institution || '');
@@ -116,6 +150,48 @@ export default function AdminUsersPage() {
     setEditGender(user.gender || 'Male');
     setNewPassword('');
     setModalError('');
+
+    // Set Admission & Office States
+    setEditBranch(user.branch || 'Hyderabad');
+    setEditCourseName(user.course_name || 'PGDCA');
+    setEditPassportPhoto(user.passport_photo || '');
+    setEditFatherHusbandName(user.father_husband_name || '');
+    setEditLocalAddress(user.local_address || '');
+    setEditPermanentAddress(user.permanent_address || '');
+    setEditPhoneNumber(user.phone_number || '');
+    setEditNationality(user.nationality || 'Indian');
+    setEditStateField(user.state || '');
+    setEditEmploymentStatus(user.employment_status || 'Unemployed');
+    setMaritalStatusEdit(user.marital_status || 'Unmarried');
+    
+    let parsedHistory = [];
+    try {
+      if (user.education_history) {
+        parsedHistory = typeof user.education_history === 'string' ? JSON.parse(user.education_history) : user.education_history;
+      }
+    } catch(e) {}
+    setEditEducationHistory(parsedHistory);
+
+    setEditPlace(user.place || '');
+    setEditApplicationDate(user.application_date ? user.application_date.slice(0, 10) : '');
+    setEditSignature(user.signature || '');
+
+    setEditRegistrationNumber(user.registration_number || '');
+    setEditReceiptNumber(user.receipt_number || '');
+    setEditBatchTime(user.batch_time || '');
+    setEditDuration(user.duration || '');
+    setEditDateOfAdmission(user.date_of_admission ? user.date_of_admission.slice(0, 10) : '');
+    setEditDateOfCommencement(user.date_of_commencement ? user.date_of_commencement.slice(0, 10) : '');
+
+    setEditTotalFees(user.total_fees || 0.0);
+    setEditRegistrationFees(user.registration_fees || 0.0);
+    setEditInstallment1(user.installment_1 || 0.0);
+    setEditInstallment2(user.installment_2 || 0.0);
+    setEditInstallment3(user.installment_3 || 0.0);
+    setEditInstallment4(user.installment_4 || 0.0);
+    setEditInstallment5(user.installment_5 || 0.0);
+    setEditInstallment6(user.installment_6 || 0.0);
+    setEditInstallment7(user.installment_7 || 0.0);
 
     // Fetch user courses dynamically
     setModalLoadingCourses(true);
@@ -166,7 +242,40 @@ export default function AdminUsersPage() {
           institution: editInstitution,
           dob: editDob || null,
           gender: editGender,
-          enrolled_courses: userCourses
+          enrolled_courses: userCourses,
+
+          branch: editBranch,
+          course_name: editCourseName,
+          passport_photo: editPassportPhoto,
+          father_husband_name: editFatherHusbandName,
+          local_address: editLocalAddress,
+          permanent_address: editPermanentAddress,
+          phone_number: editPhoneNumber,
+          nationality: editNationality,
+          state: editStateField,
+          employment_status: editEmploymentStatus,
+          marital_status: maritalStatusEdit,
+          education_history: JSON.stringify(editEducationHistory),
+          place: editPlace,
+          application_date: editApplicationDate || null,
+          signature: editSignature,
+
+          registration_number: editRegistrationNumber,
+          receipt_number: editReceiptNumber,
+          batch_time: editBatchTime,
+          duration: editDuration,
+          date_of_admission: editDateOfAdmission || null,
+          date_of_commencement: editDateOfCommencement || null,
+
+          total_fees: parseFloat(editTotalFees) || 0.0,
+          registration_fees: parseFloat(editRegistrationFees) || 0.0,
+          installment_1: parseFloat(editInstallment1) || 0.0,
+          installment_2: parseFloat(editInstallment2) || 0.0,
+          installment_3: parseFloat(editInstallment3) || 0.0,
+          installment_4: parseFloat(editInstallment4) || 0.0,
+          installment_5: parseFloat(editInstallment5) || 0.0,
+          installment_6: parseFloat(editInstallment6) || 0.0,
+          installment_7: parseFloat(editInstallment7) || 0.0
         })
       });
 
@@ -261,6 +370,411 @@ export default function AdminUsersPage() {
     } finally {
       setModalLoading(false);
     }
+  };
+
+  const handlePrintPDF = (user) => {
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+    
+    let eduList = [];
+    try {
+      if (user.education_history) {
+        eduList = typeof user.education_history === 'string' ? JSON.parse(user.education_history) : user.education_history;
+      }
+    } catch(e) {}
+    while (eduList.length < 3) {
+      eduList.push({ examination: '', monthYear: '', marksOrClass: '' });
+    }
+
+    let dobStr = '';
+    if (user.dob) {
+      const d = new Date(user.dob);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(d.getFullYear());
+      dobStr = dd + mm + yyyy;
+    }
+    const dobBoxes = dobStr.split('');
+    while (dobBoxes.length < 8) {
+      dobBoxes.push('');
+    }
+
+    const htmlContent = `
+      <html>
+        <head>
+          <title>BDPS Admission Form - ${user.full_name || 'Student'}</title>
+          <style>
+            @media print {
+              @page {
+                size: A4 portrait;
+                margin: 0;
+              }
+              body {
+                margin: 0;
+                padding: 10mm 15mm;
+                -webkit-print-color-adjust: exact;
+              }
+            }
+            body {
+              font-family: 'Courier New', Courier, monospace;
+              color: #000;
+              font-size: 11.5px;
+              line-height: 1.4;
+              padding: 10px;
+            }
+            .form-container {
+              border: 3px double #000;
+              padding: 15px;
+              min-height: 275mm;
+              position: relative;
+              box-sizing: border-box;
+            }
+            .header-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 10px;
+            }
+            .logo-title {
+              font-size: 26px;
+              font-weight: bold;
+              font-family: Arial, Helvetica, sans-serif;
+              letter-spacing: 1px;
+            }
+            .logo-sub {
+              font-size: 10px;
+              font-style: italic;
+              margin-top: 2px;
+            }
+            .branch-label {
+              font-size: 13px;
+              text-align: right;
+              vertical-align: top;
+            }
+            .office-table {
+              border: 1.5px solid #000;
+              border-collapse: collapse;
+              width: 68%;
+              margin-top: 5px;
+            }
+            .office-table td {
+              border: 1px solid #000;
+              padding: 4px;
+              height: 24px;
+              font-size: 9.5px;
+              width: 33.3%;
+            }
+            .photo-box {
+              border: 1.5px solid #000;
+              width: 110px;
+              height: 130px;
+              text-align: center;
+              font-size: 9px;
+              position: absolute;
+              right: 15px;
+              top: 15px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              box-sizing: border-box;
+            }
+            .photo-box img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+            }
+            .title-section {
+              text-align: center;
+              margin: 15px 0 10px 0;
+            }
+            .title-main {
+              font-size: 18px;
+              font-weight: bold;
+              text-decoration: underline;
+              letter-spacing: 0.5px;
+            }
+            .title-sub {
+              font-size: 9.5px;
+              margin-top: 4px;
+            }
+            .course-box {
+              border: 1.5px solid #000;
+              width: 100%;
+              padding: 6px;
+              font-weight: bold;
+              margin-bottom: 12px;
+              box-sizing: border-box;
+            }
+            .field-row {
+              margin-bottom: 8px;
+              display: flex;
+              align-items: flex-end;
+            }
+            .field-label {
+              font-weight: bold;
+              white-space: nowrap;
+            }
+            .field-value {
+              border-bottom: 1px solid #000;
+              flex-grow: 1;
+              padding-left: 10px;
+              min-height: 16px;
+              font-weight: bold;
+            }
+            .dob-container {
+              display: flex;
+              align-items: center;
+              gap: 2px;
+            }
+            .dob-box {
+              border: 1px solid #000;
+              width: 16px;
+              height: 16px;
+              text-align: center;
+              font-weight: bold;
+              line-height: 16px;
+              font-size: 11px;
+            }
+            .edu-table {
+              width: 100%;
+              border-collapse: collapse;
+              border: 1.5px solid #000;
+              margin: 10px 0;
+            }
+            .edu-table th, .edu-table td {
+              border: 1px solid #000;
+              padding: 5px;
+              text-align: left;
+            }
+            .edu-table th {
+              font-weight: bold;
+              font-size: 10.5px;
+            }
+            .declaration-section {
+              font-size: 10px;
+              margin: 10px 0;
+              line-height: 1.5;
+            }
+            .sign-section {
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-end;
+              margin-top: 25px;
+            }
+            .signature-image {
+              max-width: 180px;
+              max-height: 50px;
+              object-fit: contain;
+            }
+            .fees-table {
+              width: 100%;
+              border-collapse: collapse;
+              border: 1.5px solid #000;
+              margin-top: 15px;
+            }
+            .fees-table th, .fees-table td {
+              border: 1px solid #000;
+              padding: 4px;
+              text-align: center;
+              font-size: 9.5px;
+              height: 20px;
+            }
+            .fees-table th {
+              font-weight: bold;
+            }
+            .footer-info {
+              text-align: center;
+              font-size: 8px;
+              position: absolute;
+              bottom: 10px;
+              left: 15px;
+              right: 15px;
+              border-top: 1px solid #ccc;
+              padding-top: 5px;
+              line-height: 1.3;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="form-container">
+            <table class="header-table">
+              <tr>
+                <td>
+                  <div class="logo-title">BDPS</div>
+                  <div style="font-size:10px; font-weight:bold; font-family:Arial;">COMPUTER EDUCATION</div>
+                  <div class="logo-sub">always one step ahead...</div>
+                </td>
+                <td class="branch-label">
+                  Branch: <strong>${user.branch || '_________________'}</strong>
+                </td>
+              </tr>
+            </table>
+
+            <table class="office-table">
+              <tr>
+                <td colspan="3" style="text-align:center; font-weight:bold; height:14px; font-size:8px;">FOR OFFICE USE ONLY</td>
+              </tr>
+              <tr>
+                <td>Reg No: <strong>${user.registration_number || ''}</strong></td>
+                <td>Batch Time: <strong>${user.batch_time || ''}</strong></td>
+                <td>Date of Admission: <strong>${user.date_of_admission ? new Date(user.date_of_admission).toLocaleDateString() : ''}</strong></td>
+              </tr>
+              <tr>
+                <td>Rec No: <strong>${user.receipt_number || ''}</strong></td>
+                <td>Duration: <strong>${user.duration || ''}</strong></td>
+                <td>Date of Commencement: <strong>${user.date_of_commencement ? new Date(user.date_of_commencement).toLocaleDateString() : ''}</strong></td>
+              </tr>
+            </table>
+
+            <div class="photo-box">
+              ${user.passport_photo ? `<img src="${user.passport_photo}" alt="Student Photo" />` : 'Affix Passport Size Photo Here'}
+            </div>
+
+            <div class="title-section">
+              <div class="title-main">APPLICATION FOR ADMISSION</div>
+              <div class="title-sub">(To be filled in by the applicant in BLOCK Letters)</div>
+            </div>
+
+            <div class="course-box">
+              COURSE: ${user.course_name ? user.course_name.toUpperCase() : ''}
+            </div>
+
+            <div class="field-row">
+              <span class="field-label">Name:</span>
+              <div class="field-value">${(user.full_name || '').toUpperCase()}</div>
+            </div>
+            <div style="font-size: 8.5px; margin: -4px 0 6px 60px;">(Please give as it should appear on Certificate, block letters)</div>
+
+            <div class="field-row">
+              <span class="field-label">Father's/Husband's Name:</span>
+              <div class="field-value">${user.father_husband_name || ''}</div>
+            </div>
+
+            <div class="field-row">
+              <span class="field-label">Address Local:</span>
+              <div class="field-value">${user.local_address || ''}</div>
+            </div>
+
+            <div class="field-row">
+              <span class="field-label">Permanent:</span>
+              <div class="field-value" style="flex-grow:0; width:65%;">${user.permanent_address || ''}</div>
+              <span class="field-label" style="margin-left:15px;">Ph:</span>
+              <div class="field-value">${user.phone_number || ''}</div>
+            </div>
+
+            <div class="field-row" style="align-items: center;">
+              <span class="field-label">Nationality:</span>
+              <div class="field-value" style="flex-grow:0; width:22%;">${user.nationality || 'Indian'}</div>
+              <span class="field-label" style="margin-left:15px;">State:</span>
+              <div class="field-value" style="flex-grow:0; width:22%;">${user.state || ''}</div>
+              <span class="field-label" style="margin-left:15px;">Date of Birth:</span>
+              <div class="dob-container" style="margin-left:8px;">
+                ${dobBoxes.map(char => `<div class="dob-box">${char}</div>`).join('')}
+              </div>
+            </div>
+
+            <div class="field-row" style="margin-top:12px;">
+              <span class="field-label">Employed / Unemployed:</span>
+              <div style="margin-left:10px; font-weight:bold;">[${user.employment_status === 'Employed' ? 'X' : ' '}] Employed &nbsp;&nbsp; [${user.employment_status === 'Unemployed' ? 'X' : ' '}] Unemployed</div>
+              <span class="field-label" style="margin-left:40px;">Married / Unmarried:</span>
+              <div style="margin-left:10px; font-weight:bold;">[${user.marital_status === 'Married' ? 'X' : ' '}] Married &nbsp;&nbsp; [${user.marital_status === 'Unmarried' ? 'X' : ' '}] Unmarried</div>
+            </div>
+
+            <div style="font-weight:bold; margin-top:15px;">Details of Last Examination Passed / Appeared :</div>
+            <table class="edu-table">
+              <thead>
+                <tr>
+                  <th style="width: 40%;">Examination</th>
+                  <th style="width: 30%;">Month & Year</th>
+                  <th style="width: 30%;">Class / Marks Obtained</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${eduList.map(edu => `
+                  <tr style="height:22px;">
+                    <td><strong>${edu.examination || ''}</strong></td>
+                    <td><strong>${edu.monthYear || ''}</strong></td>
+                    <td><strong>${edu.marksOrClass || ''}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            <div class="declaration-section">
+              <div style="display:flex; gap:6px;">
+                <span>•</span>
+                <span>Fees once paid will not be refund in either full or part under any circumstances.</span>
+              </div>
+              <div style="display:flex; gap:6px; margin-top:2px;">
+                <span>•</span>
+                <span>I agree to abide by the Rules & Regulations of the Institution now in force and as amended or altered from time to time.</span>
+              </div>
+            </div>
+
+            <div class="sign-section">
+              <div>
+                <div style="margin-bottom:8px;">Place: <strong>${user.place || ''}</strong></div>
+                <div>Date: <strong>${user.application_date ? new Date(user.application_date).toLocaleDateString() : ''}</strong></div>
+              </div>
+              <div style="text-align:center; min-width:180px;">
+                ${user.signature ? `<img class="signature-image" src="${user.signature}" alt="Signature" />` : '<div style="height:40px; border-bottom:1px dashed #000; width:150px; margin:0 auto;"></div>'}
+                <div style="margin-top:6px; font-weight:bold;">Signature of the Applicant</div>
+              </div>
+            </div>
+
+            <table class="fees-table">
+              <thead>
+                <tr>
+                  <th>Total Fees</th>
+                  <th>Regd. Fees</th>
+                  <th>Inst. 1</th>
+                  <th>Inst. 2</th>
+                  <th>Inst. 3</th>
+                  <th>Inst. 4</th>
+                  <th>Inst. 5</th>
+                  <th>Inst. 6</th>
+                  <th>Inst. 7</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="height:22px; font-weight:bold;">
+                  <td>${user.total_fees || '0'}</td>
+                  <td>${user.registration_fees || '0'}</td>
+                  <td>${user.installment_1 || ''}</td>
+                  <td>${user.installment_2 || ''}</td>
+                  <td>${user.installment_3 || ''}</td>
+                  <td>${user.installment_4 || ''}</td>
+                  <td>${user.installment_5 || ''}</td>
+                  <td>${user.installment_6 || ''}</td>
+                  <td>${user.installment_7 || ''}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="footer-info">
+              H.O.: Mumbai, Kathak Bhavan, Ground Floor, Dadar Cross Road, Dadar (E) Mumbai - 400 014.<br />
+              R.O.: 338, 3rd Floor, Chandralok Complex, Paradise, Secunderabad. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; P.T.O.
+            </div>
+          </div>
+        </body>
+      </html>
+    `;
+
+    iframe.contentWindow.document.open();
+    iframe.contentWindow.document.write(htmlContent);
+    iframe.contentWindow.document.close();
+
+    iframe.contentWindow.focus();
+    setTimeout(() => {
+      iframe.contentWindow.print();
+      setTimeout(() => document.body.removeChild(iframe), 1000);
+    }, 500);
   };
 
   const containerPadding = isMobile ? '70px 16px 32px 16px' : '40px';
@@ -542,11 +1056,11 @@ export default function AdminUsersPage() {
                         borderRadius: '12px',
                         fontSize: '11px',
                         fontWeight: 700,
-                        backgroundColor: user.onboarding_complete === 1 ? 'rgba(72, 187, 120, 0.12)' : 'rgba(160, 174, 192, 0.12)',
-                        color: user.onboarding_complete === 1 ? '#38a169' : '#718096'
+                        backgroundColor: (user.onboarding_complete == 1 || user.onboarding_complete === true) ? 'rgba(72, 187, 120, 0.12)' : 'rgba(160, 174, 192, 0.12)',
+                        color: (user.onboarding_complete == 1 || user.onboarding_complete === true) ? '#38a169' : '#718096'
                       }}>
-                        {user.onboarding_complete === 1 ? <Check size={10} /> : <X size={10} />}
-                        {user.onboarding_complete === 1 ? 'Complete' : 'Incomplete'}
+                        {(user.onboarding_complete == 1 || user.onboarding_complete === true) ? <Check size={10} /> : <X size={10} />}
+                        {(user.onboarding_complete == 1 || user.onboarding_complete === true) ? 'Complete' : 'Incomplete'}
                       </span>
                     </td>
                     <td style={{ padding: '16px 20px' }}>
@@ -988,248 +1502,479 @@ export default function AdminUsersPage() {
                   </div>
                 )}
 
-                <div>
-                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>USER DETAILS</label>
-                  <div style={{ fontSize: '14.5px', fontWeight: 600 }}>{selectedUser.first_name ? `${selectedUser.first_name} ${selectedUser.last_name || ''}` : 'No Name'}</div>
-                  <div style={{ fontSize: '12px', color: T.muted, marginTop: '2px' }}>{selectedUser.email}</div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: T.s1, padding: '12px 16px', borderRadius: '10px', border: `1px solid ${T.border}` }}>
                   <div>
-                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>STUDY MODE</label>
-                    <select
-                      value={editMode}
-                      onChange={(e) => setEditMode(e.target.value)}
+                    <label style={{ fontSize: '10px', color: T.muted, fontWeight: 700, display: 'block', marginBottom: '2px', textTransform: 'uppercase' }}>User Account Info</label>
+                    <div style={{ fontSize: '14.5px', fontWeight: 700 }}>{selectedUser.first_name ? `${selectedUser.first_name} ${selectedUser.last_name || ''}` : 'No Name'}</div>
+                    <div style={{ fontSize: '11.5px', color: T.muted }}>{selectedUser.email}</div>
+                  </div>
+                  {selectedUser.email !== 'admin@lms.com' && selectedUser.email !== 'Administrator' && (
+                    <button
+                      type="button"
+                      onClick={() => handlePrintPDF({
+                        ...selectedUser,
+                        branch: editBranch,
+                        course_name: editCourseName,
+                        passport_photo: editPassportPhoto,
+                        father_husband_name: editFatherHusbandName,
+                        local_address: editLocalAddress,
+                        permanent_address: editPermanentAddress,
+                        phone_number: editPhoneNumber,
+                        nationality: editNationality,
+                        state: editStateField,
+                        employment_status: editEmploymentStatus,
+                        marital_status: maritalStatusEdit,
+                        education_history: editEducationHistory,
+                        place: editPlace,
+                        application_date: editApplicationDate,
+                        signature: editSignature,
+                        dob: editDob,
+                        registration_number: editRegistrationNumber,
+                        receipt_number: editReceiptNumber,
+                        batch_time: editBatchTime,
+                        duration: editDuration,
+                        date_of_admission: editDateOfAdmission,
+                        date_of_commencement: editDateOfCommencement,
+                        total_fees: editTotalFees,
+                        registration_fees: editRegistrationFees,
+                        installment_1: editInstallment1,
+                        installment_2: editInstallment2,
+                        installment_3: editInstallment3,
+                        installment_4: editInstallment4,
+                        installment_5: editInstallment5,
+                        installment_6: editInstallment6,
+                        installment_7: editInstallment7
+                      })}
                       style={{
-                        width: '100%',
-                        padding: '8px 12px',
+                        padding: '8px 14px',
                         borderRadius: '8px',
-                        border: `1px solid ${T.border}`,
-                        backgroundColor: T.s2,
-                        color: T.text,
-                        fontSize: '13.5px',
-                        cursor: 'pointer'
+                        border: 'none',
+                        backgroundColor: '#10B981',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: 655,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        boxShadow: '0 2px 8px rgba(16, 185, 129, 0.2)'
                       }}
                     >
-                      <option value="Online">Online</option>
-                      <option value="Offline">Offline</option>
-                    </select>
+                      <Printer size={14} /> Export/Print PDF
+                    </button>
+                  )}
+                </div>
+
+                {/* Section: Office Use Only */}
+                <div style={{ border: `1px solid ${T.border}`, borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: T.purple, borderBottom: `1px solid ${T.border}`, paddingBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Office Use Only (Admin Only)
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-                    <label style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: '8px', 
-                      fontSize: '13px', 
-                      fontWeight: 600,
-                      cursor: 'pointer', 
-                      userSelect: 'none',
-                      height: '36px'
-                    }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>REGISTRATION NO. (REG NO.)</label>
                       <input 
-                        type="checkbox"
-                        checked={editOnboardingComplete}
-                        onChange={(e) => setEditOnboardingComplete(e.target.checked)}
-                        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                        type="text"
+                        value={editRegistrationNumber}
+                        onChange={(e) => setEditRegistrationNumber(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
                       />
-                      Onboarding OK
-                    </label>
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>RECEIPT NO. (REC NO.)</label>
+                      <input 
+                        type="text"
+                        value={editReceiptNumber}
+                        onChange={(e) => setEditReceiptNumber(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>BATCH TIME</label>
+                      <input 
+                        type="text"
+                        value={editBatchTime}
+                        onChange={(e) => setEditBatchTime(e.target.value)}
+                        placeholder="e.g. 9:00 AM - 11:00 AM"
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>DURATION</label>
+                      <input 
+                        type="text"
+                        value={editDuration}
+                        onChange={(e) => setEditDuration(e.target.value)}
+                        placeholder="e.g. 6 Months"
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>DATE OF ADMISSION</label>
+                      <input 
+                        type="date"
+                        value={editDateOfAdmission}
+                        onChange={(e) => setEditDateOfAdmission(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>DATE OF COMMENCEMENT</label>
+                      <input 
+                        type="date"
+                        value={editDateOfCommencement}
+                        onChange={(e) => setEditDateOfCommencement(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>STUDY LOCATION</label>
-                  <input 
-                    type="text"
-                    value={editLocation}
-                    onChange={(e) => setEditLocation(e.target.value)}
-                    placeholder="e.g. Ameerpet, Hyderabad"
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: `1px solid ${T.border}`,
-                      backgroundColor: T.s2,
-                      color: T.text,
-                      fontSize: '13.5px'
-                    }}
-                  />
+                {/* Section: Admission Fields (Student Data) */}
+                <div style={{ border: `1px solid ${T.border}`, borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: T.purple, borderBottom: `1px solid ${T.border}`, paddingBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Admission Form Details (Student Fields)
+                  </div>
+                  
+                  {/* Photo Preview & Branch */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '16px', alignItems: 'start' }}>
+                    <div style={{ border: `1px solid ${T.border}`, borderRadius: '8px', padding: '6px', textAlign: 'center', backgroundColor: T.s2 }}>
+                      <span style={{ fontSize: '9px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>Passport Photo</span>
+                      {editPassportPhoto ? (
+                        <img src={editPassportPhoto} style={{ width: '100px', height: '115px', objectFit: 'cover', borderRadius: '4px' }} alt="Student Photo" />
+                      ) : (
+                        <div style={{ width: '100px', height: '115px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.muted, fontSize: '11px' }}>No image</div>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      <div>
+                        <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>BRANCH</label>
+                        <select
+                          value={editBranch}
+                          onChange={(e) => setEditBranch(e.target.value)}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                        >
+                          <option value="Hyderabad">Hyderabad</option>
+                          <option value="Secunderabad">Secunderabad</option>
+                          <option value="Mumbai">Mumbai</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>COURSE ENROLLED FOR</label>
+                        <input 
+                          type="text"
+                          value={editCourseName}
+                          onChange={(e) => setEditCourseName(e.target.value)}
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>FATHER'S / HUSBAND'S NAME</label>
+                      <input 
+                        type="text"
+                        value={editFatherHusbandName}
+                        onChange={(e) => setEditFatherHusbandName(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>PHONE NUMBER</label>
+                      <input 
+                        type="text"
+                        value={editPhoneNumber}
+                        onChange={(e) => setEditPhoneNumber(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>LOCAL ADDRESS</label>
+                      <input 
+                        type="text"
+                        value={editLocalAddress}
+                        onChange={(e) => setEditLocalAddress(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>PERMANENT ADDRESS</label>
+                      <input 
+                        type="text"
+                        value={editPermanentAddress}
+                        onChange={(e) => setEditPermanentAddress(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>NATIONALITY</label>
+                      <input 
+                        type="text"
+                        value={editNationality}
+                        onChange={(e) => setEditNationality(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>STATE</label>
+                      <input 
+                        type="text"
+                        value={editStateField}
+                        onChange={(e) => setEditStateField(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>EMPLOYMENT STATUS</label>
+                      <select
+                        value={editEmploymentStatus}
+                        onChange={(e) => setEditEmploymentStatus(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      >
+                        <option value="Employed">Employed</option>
+                        <option value="Unemployed">Unemployed</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>MARITAL STATUS</label>
+                      <select
+                        value={maritalStatusEdit}
+                        onChange={(e) => setMaritalStatusEdit(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      >
+                        <option value="Married">Married</option>
+                        <option value="Unmarried">Unmarried</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>DATE OF BIRTH</label>
+                      <input 
+                        type="date"
+                        value={editDob}
+                        onChange={(e) => setEditDob(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>GENDER</label>
+                      <select 
+                        value={editGender}
+                        onChange={(e) => setEditGender(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      >
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>PLACE</label>
+                      <input 
+                        type="text"
+                        value={editPlace}
+                        onChange={(e) => setEditPlace(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>APPLICATION DATE</label>
+                      <input 
+                        type="date"
+                        value={editApplicationDate}
+                        onChange={(e) => setEditApplicationDate(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Signature Preview */}
+                  <div style={{ marginTop: '6px' }}>
+                    <span style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>DIGITAL SIGNATURE</span>
+                    {editSignature ? (
+                      <img src={editSignature} style={{ width: '220px', height: '60px', objectFit: 'contain', backgroundColor: '#fff', padding: '4px', borderRadius: '8px', border: `1px solid ${T.border}` }} alt="Signature" />
+                    ) : (
+                      <div style={{ width: '220px', height: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.muted, fontSize: '11px', border: `1px dashed ${T.border}`, borderRadius: '8px', backgroundColor: T.s2 }}>No signature image</div>
+                    )}
+                  </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div>
-                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>DATE OF BIRTH</label>
-                    <input 
-                      type="date"
-                      value={editDob}
-                      onChange={(e) => setEditDob(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        border: `1px solid ${T.border}`,
-                        backgroundColor: T.s2,
-                        color: T.text,
-                        fontSize: '13.5px'
-                      }}
-                    />
+                {/* Section: Academic History */}
+                <div style={{ border: `1px solid ${T.border}`, borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: T.purple, borderBottom: `1px solid ${T.border}`, paddingBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Educational Background
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>HIGHEST QUALIFICATION</label>
+                      <input 
+                        type="text"
+                        value={editHighestQualification}
+                        onChange={(e) => setEditHighestQualification(e.target.value)}
+                        placeholder="e.g. BCA, B.Tech"
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>PASSING YEAR</label>
+                      <input 
+                        type="text"
+                        value={editPassingYear}
+                        onChange={(e) => setEditPassingYear(e.target.value)}
+                        placeholder="2025"
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
                   </div>
                   <div>
-                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>GENDER</label>
-                    <select 
-                      value={editGender}
-                      onChange={(e) => setEditGender(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        border: `1px solid ${T.border}`,
-                        backgroundColor: T.s2,
-                        color: T.text,
-                        fontSize: '13.5px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
-                  <div>
-                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>HIGHEST QUALIFICATION</label>
+                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>INSTITUTION / UNIVERSITY</label>
                     <input 
                       type="text"
-                      value={editHighestQualification}
-                      onChange={(e) => setEditHighestQualification(e.target.value)}
-                      placeholder="e.g. BCA, B.Tech"
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        border: `1px solid ${T.border}`,
-                        backgroundColor: T.s2,
-                        color: T.text,
-                        fontSize: '13.5px'
-                      }}
+                      value={editInstitution}
+                      onChange={(e) => setEditInstitution(e.target.value)}
+                      placeholder="e.g. Osmania University"
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
                     />
+                  </div>
+                </div>
+
+                {/* Section: LMS Configurations */}
+                <div style={{ border: `1px solid ${T.border}`, borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: T.purple, borderBottom: `1px solid ${T.border}`, paddingBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    LMS Dashboard Settings
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>STUDY MODE</label>
+                      <select
+                        value={editMode}
+                        onChange={(e) => setEditMode(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      >
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                      </select>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', height: '36px' }}>
+                        <input 
+                          type="checkbox"
+                          checked={editOnboardingComplete}
+                          onChange={(e) => setEditOnboardingComplete(e.target.checked)}
+                          style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                        />
+                        Onboarding Approved
+                      </label>
+                    </div>
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>STUDY LOCATION</label>
+                      <input 
+                        type="text"
+                        value={editLocation}
+                        onChange={(e) => setEditLocation(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>CAREER GOAL</label>
+                      <input 
+                        type="text"
+                        value={editCareerGoal}
+                        onChange={(e) => setEditCareerGoal(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
                   </div>
                   <div>
-                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>PASSING YEAR</label>
-                    <input 
-                      type="text"
-                      value={editPassingYear}
-                      onChange={(e) => setEditPassingYear(e.target.value)}
-                      placeholder="2025"
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        border: `1px solid ${T.border}`,
-                        backgroundColor: T.s2,
-                        color: T.text,
-                        fontSize: '13.5px'
-                      }}
+                    <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>BACKGROUND</label>
+                    <textarea
+                      value={editBackground}
+                      onChange={(e) => setEditBackground(e.target.value)}
+                      rows={2}
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px', resize: 'none' }}
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>INSTITUTION / UNIVERSITY</label>
-                  <input 
-                    type="text"
-                    value={editInstitution}
-                    onChange={(e) => setEditInstitution(e.target.value)}
-                    placeholder="e.g. Osmania University"
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: `1px solid ${T.border}`,
-                      backgroundColor: T.s2,
-                      color: T.text,
-                      fontSize: '13.5px'
-                    }}
-                  />
+                {/* Section: Fee Ledger (Admin Only) */}
+                <div style={{ border: `1px solid ${T.border}`, borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: T.purple, borderBottom: `1px solid ${T.border}`, paddingBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Fee Ledger & Payment Schedule
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>TOTAL FEES</label>
+                      <input 
+                        type="number"
+                        step="0.01"
+                        value={editTotalFees}
+                        onChange={(e) => setEditTotalFees(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '4px' }}>REGISTRATION FEES</label>
+                      <input 
+                        type="number"
+                        step="0.01"
+                        value={editRegistrationFees}
+                        onChange={(e) => setEditRegistrationFees(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
+                      />
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginTop: '6px' }}>
+                    <div>
+                      <label style={{ fontSize: '10px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '2px' }}>INSTALLMENT 1</label>
+                      <input type="number" step="0.01" value={editInstallment1} onChange={(e) => setEditInstallment1(e.target.value)} style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '12.5px' }} />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '10px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '2px' }}>INSTALLMENT 2</label>
+                      <input type="number" step="0.01" value={editInstallment2} onChange={(e) => setEditInstallment2(e.target.value)} style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '12.5px' }} />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '10px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '2px' }}>INSTALLMENT 3</label>
+                      <input type="number" step="0.01" value={editInstallment3} onChange={(e) => setEditInstallment3(e.target.value)} style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '12.5px' }} />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '10px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '2px' }}>INSTALLMENT 4</label>
+                      <input type="number" step="0.01" value={editInstallment4} onChange={(e) => setEditInstallment4(e.target.value)} style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '12.5px' }} />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '10px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '2px' }}>INSTALLMENT 5</label>
+                      <input type="number" step="0.01" value={editInstallment5} onChange={(e) => setEditInstallment5(e.target.value)} style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '12.5px' }} />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '10px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '2px' }}>INSTALLMENT 6</label>
+                      <input type="number" step="0.01" value={editInstallment6} onChange={(e) => setEditInstallment6(e.target.value)} style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '12.5px' }} />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '10px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '2px' }}>INSTALLMENT 7</label>
+                      <input type="number" step="0.01" value={editInstallment7} onChange={(e) => setEditInstallment7(e.target.value)} style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '12.5px' }} />
+                    </div>
+                  </div>
                 </div>
 
-                <div>
-                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>CAREER GOAL</label>
-                  <input 
-                    type="text"
-                    value={editCareerGoal}
-                    onChange={(e) => setEditCareerGoal(e.target.value)}
-                    placeholder="e.g. Full-stack Python Developer"
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: `1px solid ${T.border}`,
-                      backgroundColor: T.s2,
-                      color: T.text,
-                      fontSize: '13.5px'
-                    }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>RESET PASSWORD (LEAVE BLANK TO KEEP UNCHANGED)</label>
+                {/* Section: Reset Password */}
+                <div style={{ border: `1px solid ${T.border}`, borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 700, display: 'block', textTransform: 'uppercase' }}>RESET PASSWORD (LEAVE BLANK TO KEEP UNCHANGED)</label>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <input 
                       type="text"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Enter or generate new password"
-                      style={{
-                        flex: 1,
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        border: `1px solid ${T.border}`,
-                        backgroundColor: T.s2,
-                        color: T.text,
-                        fontSize: '13.5px'
-                      }}
+                      style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s2, color: T.text, fontSize: '13px' }}
                     />
                     <button
                       type="button"
                       onClick={generatePassword}
-                      style={{
-                        padding: '8px 14px',
-                        borderRadius: '8px',
-                        border: `1px solid ${T.border}`,
-                        backgroundColor: T.s1,
-                        color: T.text,
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        cursor: 'pointer'
-                      }}
+                      style={{ padding: '8px 14px', borderRadius: '8px', border: `1px solid ${T.border}`, backgroundColor: T.s1, color: T.text, fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
                     >
                       Generate
                     </button>
                   </div>
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '11px', color: T.muted, fontWeight: 600, display: 'block', marginBottom: '6px' }}>EDUCATIONAL / TECHNICAL BACKGROUND</label>
-                  <textarea
-                    value={editBackground}
-                    onChange={(e) => setEditBackground(e.target.value)}
-                    placeholder="Explain background details..."
-                    rows={3}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: `1px solid ${T.border}`,
-                      backgroundColor: T.s2,
-                      color: T.text,
-                      fontSize: '13.5px',
-                      resize: 'none',
-                      fontFamily: 'inherit'
-                    }}
-                  />
                 </div>
 
                 {/* Course Allocations Section */}

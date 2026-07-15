@@ -80,11 +80,11 @@ export async function POST(request) {
       try {
         const db = frappePool();
         const [userRows] = await db.query(
-          'SELECT `onboarding_complete` FROM `tabUser` WHERE `name` = ? LIMIT 1',
-          [usr]
+          'SELECT `onboarding_complete` FROM `tabUser` WHERE `name` = ? OR `email` = ? LIMIT 1',
+          [usr, usr]
         );
         if (userRows && userRows.length > 0) {
-          onboarding_complete = userRows[0].onboarding_complete === 1 ? 1 : 0;
+          onboarding_complete = (userRows[0].onboarding_complete == 1 || userRows[0].onboarding_complete === true) ? 1 : 0;
         } else {
           onboarding_complete = 0;
         }

@@ -14,6 +14,7 @@ export default function StudentProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [activeTab, setActiveTab] = useState('lms');
 
   // Editable Form Fields
   const [location, setLocation] = useState('');
@@ -252,72 +253,207 @@ export default function StudentProfilePage() {
           </div>
         </div>
 
+        {/* Tab Navigation */}
+        {!isEditing && (
+          <div style={{ display: 'flex', gap: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '2px', width: '100%' }}>
+            <button 
+              onClick={() => setActiveTab('lms')}
+              style={{ padding: '8px 16px', fontSize: '13.5px', fontWeight: 700, backgroundColor: 'transparent', border: 'none', borderBottom: activeTab === 'lms' ? '2.5px solid var(--accent)' : 'none', color: activeTab === 'lms' ? 'var(--accent)' : 'var(--muted)', cursor: 'pointer', transition: 'all 0.2s' }}
+            >
+              LMS Dashboard Profile
+            </button>
+            <button 
+              onClick={() => setActiveTab('admission')}
+              style={{ padding: '8px 16px', fontSize: '13.5px', fontWeight: 700, backgroundColor: 'transparent', border: 'none', borderBottom: activeTab === 'admission' ? '2.5px solid var(--accent)' : 'none', color: activeTab === 'admission' ? 'var(--accent)' : 'var(--muted)', cursor: 'pointer', transition: 'all 0.2s' }}
+            >
+              BDPS Admission Form
+            </button>
+          </div>
+        )}
+
         {/* Edit and View Grid */}
         {!isEditing ? (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', width: '100%' }}>
-            {/* Column 1: Personal Details */}
-            <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
-                <User size={16} style={{ color: 'var(--accent)' }} /> Personal Details
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--muted)' }}>Gender</span>
-                  <span style={{ fontWeight: 600 }}>{profile?.gender || 'Not Specified'}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--muted)' }}>Date of Birth</span>
-                  <span style={{ fontWeight: 600 }}>{profile?.dob ? new Date(profile.dob).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : 'Not Specified'}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--muted)' }}>Location</span>
-                  <span style={{ fontWeight: 600 }}>{profile?.location || '-'}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--muted)' }}>Study Mode</span>
-                  <span style={{ fontWeight: 600 }}>{profile?.mode || '-'}</span>
+          activeTab === 'lms' ? (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', width: '100%' }}>
+              {/* Column 1: Personal Details */}
+              <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                  <User size={16} style={{ color: 'var(--accent)' }} /> Personal Details
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--muted)' }}>Gender</span>
+                    <span style={{ fontWeight: 600 }}>{profile?.gender || 'Not Specified'}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--muted)' }}>Date of Birth</span>
+                    <span style={{ fontWeight: 600 }}>{profile?.dob ? new Date(profile.dob).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : 'Not Specified'}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--muted)' }}>Location</span>
+                    <span style={{ fontWeight: 600 }}>{profile?.location || '-'}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--muted)' }}>Study Mode</span>
+                    <span style={{ fontWeight: 600 }}>{profile?.mode || '-'}</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Column 2: Academic Details */}
-            <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
-                <GraduationCap size={16} style={{ color: 'var(--accent)' }} /> Academic Credentials
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--muted)' }}>Highest Qualification</span>
-                  <span style={{ fontWeight: 600 }}>{profile?.highest_qualification || 'Not Specified'}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--muted)' }}>Year of Passing</span>
-                  <span style={{ fontWeight: 600 }}>{profile?.passing_year || 'Not Specified'}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--muted)' }}>University / College</span>
-                  <span style={{ fontWeight: 600 }}>{profile?.institution || 'Not Specified'}</span>
+              {/* Column 2: Academic Details */}
+              <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                  <GraduationCap size={16} style={{ color: 'var(--accent)' }} /> Academic Credentials
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--muted)' }}>Highest Qualification</span>
+                    <span style={{ fontWeight: 600 }}>{profile?.highest_qualification || 'Not Specified'}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--muted)' }}>Year of Passing</span>
+                    <span style={{ fontWeight: 600 }}>{profile?.passing_year || 'Not Specified'}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--muted)' }}>University / College</span>
+                    <span style={{ fontWeight: 600 }}>{profile?.institution || 'Not Specified'}</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Full-width Details: Goals and Background */}
-            <div style={{ gridColumn: 'span 2', backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
-                <Briefcase size={16} style={{ color: 'var(--accent)' }} /> Career Focus & Background
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', fontSize: '13.5px' }}>
-                <div>
-                  <span style={{ color: 'var(--muted)', display: 'block', marginBottom: '4px', fontWeight: 600 }}>CAREER OBJECTIVES / GOALS</span>
-                  <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.5 }}>{profile?.career_goal || 'No objective saved yet.'}</p>
-                </div>
-                <div>
-                  <span style={{ color: 'var(--muted)', display: 'block', marginBottom: '4px', fontWeight: 600 }}>TECHNICAL / ACADEMIC BACKGROUND</span>
-                  <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.5, whiteSpace: 'pre-line' }}>{profile?.background || 'No background description saved yet.'}</p>
+              {/* Full-width Details: Goals and Background */}
+              <div style={{ gridColumn: 'span 2', backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                  <Briefcase size={16} style={{ color: 'var(--accent)' }} /> Career Focus & Background
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', fontSize: '13.5px' }}>
+                  <div>
+                    <span style={{ color: 'var(--muted)', display: 'block', marginBottom: '4px', fontWeight: 600 }}>CAREER OBJECTIVES / GOALS</span>
+                    <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.5 }}>{profile?.career_goal || 'No objective saved yet.'}</p>
+                  </div>
+                  <div>
+                    <span style={{ color: 'var(--muted)', display: 'block', marginBottom: '4px', fontWeight: 600 }}>TECHNICAL / ACADEMIC BACKGROUND</span>
+                    <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.5, whiteSpace: 'pre-line' }}>{profile?.background || 'No background description saved yet.'}</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '20px', width: '100%', alignItems: 'start' }}>
+              {/* Left Column: Photo & Signature */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' }}>Passport Photograph</span>
+                  {profile?.passport_photo ? (
+                    <img src={profile.passport_photo} alt="Passport Photo" style={{ width: '130px', height: '150px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--border)' }} />
+                  ) : (
+                    <div style={{ width: '130px', height: '150px', borderRadius: '8px', border: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--s2)', color: 'var(--muted)', fontSize: '12px' }}>No Photo</div>
+                  )}
+                  <div style={{ marginTop: '12px', fontSize: '13.5px', fontWeight: 'bold', color: 'var(--accent)' }}>
+                    {profile?.course_name || 'No Course Chosen'}
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '4px' }}>
+                    Branch: {profile?.branch || 'Not Specified'}
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' }}>Signature</span>
+                  {profile?.signature ? (
+                    <img src={profile.signature} alt="Signature" style={{ width: '100%', height: '60px', objectFit: 'contain', backgroundColor: '#fff', padding: '4px', borderRadius: '8px', border: '1px solid var(--border)' }} />
+                  ) : (
+                    <div style={{ width: '100%', height: '60px', borderRadius: '8px', border: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--s2)', color: 'var(--muted)', fontSize: '12px' }}>No Signature</div>
+                  )}
+                  <div style={{ marginTop: '10px', fontSize: '12px', color: 'var(--muted)', textAlign: 'center' }}>
+                    Place: {profile?.place || '-'}<br />
+                    Date: {profile?.application_date ? new Date(profile.application_date).toLocaleDateString() : '-'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Complete Details */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, borderBottom: '1px solid var(--border)', paddingBottom: '10px', color: 'var(--accent)' }}>
+                    Personal Admission Details
+                  </h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', fontSize: '13.5px' }}>
+                    <div>
+                      <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 600 }}>FATHER'S / HUSBAND'S NAME</span>
+                      <span style={{ fontWeight: 650 }}>{profile?.father_husband_name || '-'}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 600 }}>PHONE NUMBER</span>
+                      <span style={{ fontWeight: 650 }}>{profile?.phone_number || '-'}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 600 }}>NATIONALITY</span>
+                      <span style={{ fontWeight: 650 }}>{profile?.nationality || 'Indian'}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 600 }}>STATE</span>
+                      <span style={{ fontWeight: 650 }}>{profile?.state || '-'}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 600 }}>EMPLOYMENT STATUS</span>
+                      <span style={{ fontWeight: 650 }}>{profile?.employment_status || '-'}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 600 }}>MARITAL STATUS</span>
+                      <span style={{ fontWeight: 650 }}>{profile?.marital_status || '-'}</span>
+                    </div>
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 600 }}>LOCAL ADDRESS</span>
+                      <span style={{ fontWeight: 500, lineHeight: '1.4' }}>{profile?.local_address || '-'}</span>
+                    </div>
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 600 }}>PERMANENT ADDRESS</span>
+                      <span style={{ fontWeight: 500, lineHeight: '1.4' }}>{profile?.permanent_address || '-'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, borderBottom: '1px solid var(--border)', paddingBottom: '10px', color: 'var(--accent)' }}>
+                    Educational Examination Records
+                  </h3>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--muted)' }}>
+                          <th style={{ padding: '8px', fontWeight: 600 }}>Examination</th>
+                          <th style={{ padding: '8px', fontWeight: 600 }}>Month & Year</th>
+                          <th style={{ padding: '8px', fontWeight: 600 }}>Class / Marks Obtained</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          let list = [];
+                          try {
+                            list = JSON.parse(profile?.education_history || '[]');
+                          } catch (e) {}
+                          if (list.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan="3" style={{ padding: '12px', textAlign: 'center', color: 'var(--muted)' }}>No academic records available.</td>
+                              </tr>
+                            );
+                          }
+                          return list.map((edu, idx) => (
+                            <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
+                              <td style={{ padding: '8px', fontWeight: 600 }}>{edu.examination || '-'}</td>
+                              <td style={{ padding: '8px' }}>{edu.monthYear || '-'}</td>
+                              <td style={{ padding: '8px' }}>{edu.marksOrClass || '-'}</td>
+                            </tr>
+                          ));
+                        })()}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
         ) : (
           <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>

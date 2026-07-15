@@ -1040,7 +1040,7 @@ export async function login(email, password) {
         username: data.user_id || usr,
         name: data.full_name || usr,
         role: (usr === 'Administrator' || usr === 'admin@lms.com') ? 'Administrator' : 'Student',
-        onboarding_complete: data.onboarding_complete === 1 ? 1 : 0,
+        onboarding_complete: (data.onboarding_complete == 1 || data.onboarding_complete === true) ? 1 : 0,
         token: data.token
       };
     } else {

@@ -44,7 +44,11 @@ export async function POST(request) {
     const body = await request.json();
     const { 
       location, mode, career_goal, background,
-      highest_qualification, passing_year, institution, dob, gender 
+      highest_qualification, passing_year, institution, dob, gender,
+      branch, course_name, passport_photo, father_husband_name,
+      local_address, permanent_address, phone_number, nationality, state,
+      employment_status, marital_status, education_history, place,
+      application_date, signature
     } = body;
 
     // 2. Perform database update
@@ -52,7 +56,11 @@ export async function POST(request) {
     const [result] = await db.query(
       `UPDATE \`tabUser\` 
        SET location = ?, mode = ?, career_goal = ?, background = ?, onboarding_complete = 1,
-           highest_qualification = ?, passing_year = ?, institution = ?, dob = ?, gender = ?
+           highest_qualification = ?, passing_year = ?, institution = ?, dob = ?, gender = ?,
+           branch = ?, course_name = ?, passport_photo = ?, father_husband_name = ?,
+           local_address = ?, permanent_address = ?, phone_number = ?, nationality = ?, state = ?,
+           employment_status = ?, marital_status = ?, education_history = ?, place = ?,
+           application_date = ?, signature = ?
        WHERE name = ?`,
       [
         location || '',
@@ -64,6 +72,21 @@ export async function POST(request) {
         institution || '',
         dob || null,
         gender || 'Male',
+        branch || '',
+        course_name || '',
+        passport_photo || '',
+        father_husband_name || '',
+        local_address || '',
+        permanent_address || '',
+        phone_number || '',
+        nationality || 'Indian',
+        state || '',
+        employment_status || 'Unemployed',
+        marital_status || 'Unmarried',
+        typeof education_history === 'string' ? education_history : JSON.stringify(education_history || []),
+        place || '',
+        application_date || null,
+        signature || '',
         email
       ]
     );
@@ -100,7 +123,15 @@ export async function GET(request) {
     const [rows] = await db.query(
       `SELECT name, email, full_name, user_image,
               location, mode, career_goal, background,
-              highest_qualification, passing_year, institution, dob, gender
+              highest_qualification, passing_year, institution, dob, gender,
+              branch, course_name, passport_photo, father_husband_name,
+              local_address, permanent_address, phone_number, nationality, state,
+              employment_status, marital_status, education_history, place,
+              application_date, signature, onboarding_complete,
+              registration_number, receipt_number, batch_time, duration,
+              date_of_admission, date_of_commencement, total_fees, registration_fees,
+              installment_1, installment_2, installment_3, installment_4,
+              installment_5, installment_6, installment_7
        FROM \`tabUser\`
        WHERE name = ? LIMIT 1`,
       [email]

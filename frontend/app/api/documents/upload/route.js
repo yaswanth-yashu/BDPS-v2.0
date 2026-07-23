@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyJwt } from '@/lib/auth';
 import { uploadToB2 } from '@/lib/b2';
-import pool from '@/lib/db';
+import { frappePool as pool } from '@/lib/db';
 import { Redis } from '@upstash/redis';
 import crypto from 'crypto';
 
@@ -59,7 +59,7 @@ export async function POST(request) {
     // Dynamically resolve courseId from enrollment if missing or general
     if (!courseId || courseId === 'general' || courseId === 'null') {
       const [enrollments] = await pool.query(
-        'SELECT course FROM test.`tabLMS Enrollment` WHERE member = ? LIMIT 1',
+        'SELECT course FROM `tabLMS Enrollment` WHERE member = ? LIMIT 1',
         [userId]
       );
       if (enrollments.length > 0) {
@@ -102,7 +102,7 @@ export async function POST(request) {
       const now = new Date();
       // Insert document metadata row (matching tabLMS Session Document columns)
       await connection.query(
-        `INSERT INTO test.\`tabLMS Session Document\` 
+        `INSERT INTO \`tabLMS Session Document\` 
          (name, creation, modified, modified_by, owner, docstatus, idx, file_name, file_key, session_id, course_id, tenant_id, status)
          VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, 'pending_ingestion')`,
         [docUuid, now, now, userId, userId, file.name, fileKey, sessionId, courseId, tenantId]
@@ -110,7 +110,7 @@ export async function POST(request) {
       
       // Enqueue job row
       await connection.query(
-        `INSERT INTO test.\`LMS Background Job Queue\` 
+        `INSERT INTO \`LMS Background Job Queue\` 
          (document_id, tenant_id, status, attempts, max_attempts)
          VALUES (?, ?, 'queued', 0, 3)`,
         [docUuid, tenantId]
@@ -119,7 +119,7 @@ export async function POST(request) {
       // Log audit trail
       const auditUuid = crypto.randomUUID();
       await connection.query(
-        `INSERT INTO test.\`LMS RAG Audit Log\` 
+        `INSERT INTO \`LMS RAG Audit Log\` 
          (id, user_id, action, document_id, session_id, tenant_id, ip_address)
          VALUES (?, ?, 'upload', ?, ?, ?, ?)`,
         [auditUuid, userId, docUuid, sessionId, tenantId, request.headers.get('x-forwarded-for') || '127.0.0.1']

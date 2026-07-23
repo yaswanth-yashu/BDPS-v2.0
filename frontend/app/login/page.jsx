@@ -29,6 +29,8 @@ export default function LoginPage() {
         setError('Invalid login token. Please sign in again.');
       } else if (err === 'server_error') {
         setError('Internal server error during authentication.');
+      } else if (err === 'session_expired') {
+        setError('Your session has expired. Please sign in again.');
       }
     }
   }, []);

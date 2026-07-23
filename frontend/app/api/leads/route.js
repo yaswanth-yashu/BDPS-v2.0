@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { frappePool } from '@/lib/db';
+import fs from 'fs';
+import path from 'path';
 
 // Ensure a global in-memory backup list exists for leads in case database table is missing or offline
 if (!global.leadsBackup) {
@@ -72,6 +74,41 @@ export async function POST(request) {
     global.leadsBackup.push(leadRecord);
     if (global.leadsBackup.length > 200) {
       global.leadsBackup.shift();
+    }
+
+    // Persist failed leads to host-mapped persistent JSON file in scratch directory
+    if (!dbSuccess) {
+      try {
+        const scratchDir = '/app/scratch';
+        const fallbackPath = path.join(scratchDir, 'failed_leads.json');
+        
+        if (!fs.existsSync(scratchDir)) {
+          fs.mkdirSync(scratchDir, { recursive: true });
+        }
+        
+        let persistedLeads = [];
+        if (fs.existsSync(fallbackPath)) {
+          try {
+            persistedLeads = JSON.parse(fs.readFileSync(fallbackPath, 'utf8'));
+          } catch (e) {
+            persistedLeads = [];
+          }
+        }
+        
+        // Ensure no duplicate IDs are pushed
+        if (!persistedLeads.some(l => l.id === leadRecord.id)) {
+          persistedLeads.push(leadRecord);
+        }
+        
+        if (persistedLeads.length > 200) {
+          persistedLeads.shift();
+        }
+        
+        fs.writeFileSync(fallbackPath, JSON.stringify(persistedLeads, null, 2), 'utf8');
+        console.log(`Successfully persisted unsaved lead to ${fallbackPath}`);
+      } catch (writeErr) {
+        console.error('Failed to write failed lead to persistent storage:', writeErr);
+      }
     }
 
     return NextResponse.json({

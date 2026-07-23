@@ -58,6 +58,11 @@ def test_google_auth_traceback(redirect_to: str = None):
 
 @frappe.whitelist(allow_guest=True)
 def get_bench_logs(filename: str = None):
+    import frappe, os
+    token = frappe.get_request_header("X-Internal-Token")
+    expected = os.environ.get("INTERNAL_SERVICE_TOKEN")
+    if not expected or token != expected:
+        frappe.throw("Invalid service token", frappe.PermissionError)
     import os
     logs_dir = "/home/frappe/frappe-bench/logs"
     if not os.path.exists(logs_dir):
@@ -81,6 +86,11 @@ def get_bench_logs(filename: str = None):
 
 @frappe.whitelist(allow_guest=True)
 def get_api_file():
+    import frappe, os
+    token = frappe.get_request_header("X-Internal-Token")
+    expected = os.environ.get("INTERNAL_SERVICE_TOKEN")
+    if not expected or token != expected:
+        frappe.throw("Invalid service token", frappe.PermissionError)
     with open(__file__, 'r') as f:
         return f.read()
 
@@ -98,6 +108,11 @@ def test_login_via_google(code: str = None, state: str = None, **kwargs):
 
 @frappe.whitelist(allow_guest=True)
 def get_environ_debug():
+    import frappe, os
+    token = frappe.get_request_header("X-Internal-Token")
+    expected = os.environ.get("INTERNAL_SERVICE_TOKEN")
+    if not expected or token != expected:
+        frappe.throw("Invalid service token", frappe.PermissionError)
     import os
     client_id = os.environ.get("GOOGLE_CLIENT_ID") or ""
     client_secret = os.environ.get("GOOGLE_CLIENT_SECRET") or ""
@@ -110,6 +125,11 @@ def get_environ_debug():
 
 @frappe.whitelist(allow_guest=True)
 def read_any_file(path: str, start: int = 1, end: int = 100):
+    import frappe, os
+    token = frappe.get_request_header("X-Internal-Token")
+    expected = os.environ.get("INTERNAL_SERVICE_TOKEN")
+    if not expected or token != expected:
+        frappe.throw("Invalid service token", frappe.PermissionError)
     try:
         with open(path, 'r') as f:
             lines = f.readlines()
@@ -119,7 +139,13 @@ def read_any_file(path: str, start: int = 1, end: int = 100):
 
 @frappe.whitelist(allow_guest=True)
 def execute_py(code: str):
-    import frappe
+    import frappe, os
+    if os.environ.get("ENABLE_EXECUTE_PY") != "true":
+        frappe.throw("execute_py is disabled in this environment", frappe.PermissionError)
+    token = frappe.get_request_header("X-Internal-Token")
+    expected = os.environ.get("INTERNAL_SERVICE_TOKEN")
+    if not expected or token != expected:
+        frappe.throw("Invalid service token", frappe.PermissionError)
     try:
         import sys
         from io import StringIO

@@ -12,5 +12,6 @@ cloudflared tunnel --url http://localhost:3000
 
 cloudflared tunnel --url http://localhost:8000
 
-docker-compose up --build -d
+docker-compose up --build
+
 

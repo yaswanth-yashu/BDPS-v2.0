@@ -42,7 +42,10 @@ export async function POST(request) {
     const url = `${FRAPPE_URL}/api/method/lms.lms.api.execute_py`;
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-Internal-Token': process.env.INTERNAL_SERVICE_TOKEN || ''
+      },
       body: JSON.stringify({ code: SYNC_CODE }),
       signal: AbortSignal.timeout(70_000)
     });

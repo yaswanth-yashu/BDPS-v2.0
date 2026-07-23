@@ -15,6 +15,7 @@ const GEMINI_KEYS = [
 ].filter(Boolean);
 
 let connectionCount = 0;
+const userActiveConnections = new Map();
 
 function getGeminiClient() {
   if (GEMINI_KEYS.length === 0) {
@@ -87,6 +88,48 @@ const wss = new WebSocketServer({ server, path: '/api/ws' });
 wss.on('connection', async (clientWs, request) => {
   console.log('[VoiceWS] Client connected');
   const searchParams = new URL(request.url || '', 'http://localhost').searchParams;
+  const userId = searchParams.get('userId') || 'anonymous';
+
+  // 1. Enforce single active voice session per user
+  if (userId !== 'anonymous') {
+    if (userActiveConnections.has(userId)) {
+      console.log(`Closing duplicate session for user: ${userId}`);
+      const oldWs = userActiveConnections.get(userId);
+      try {
+        oldWs.send(JSON.stringify({ type: 'error', message: 'New session started elsewhere. Disconnecting.' }));
+        oldWs.close(4000, 'Duplicate session');
+      } catch (e) {}
+    }
+    userActiveConnections.set(userId, clientWs);
+  }
+
+  // 2. Enforce daily session cap (max 30 minutes / 1800 seconds)
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const usageKey = `usage:voice:${userId}:${dateKey}`;
+  let cumulativeSeconds = 0;
+  if (userId !== 'anonymous') {
+    try {
+      if (redis) {
+        cumulativeSeconds = parseInt(await redis.get(usageKey) || '0', 10);
+      } else {
+        if (!global.voiceUsageCache) global.voiceUsageCache = new Map();
+        cumulativeSeconds = global.voiceUsageCache.get(usageKey) || 0;
+      }
+    } catch (err) {
+      console.error('Failed to read voice usage:', err.message);
+    }
+    
+    if (cumulativeSeconds >= 1800) {
+      clientWs.send(JSON.stringify({ 
+        type: 'error', 
+        message: 'Daily tutoring voice limit (30 minutes) exceeded. Please try again tomorrow!' 
+      }));
+      clientWs.close();
+      return;
+    }
+  }
+
+  const connectTime = Date.now();
   const language = searchParams.get('language') || 'all';
   const subject = searchParams.get('subject') || 'all';
 
@@ -107,7 +150,6 @@ wss.on('connection', async (clientWs, request) => {
   else systemInstruction += ' You are ready to tutor on any academic school subject: math, science, history, geography, languages, or reading.';
 
   const sessionId = searchParams.get('sessionId');
-  const userId = searchParams.get('userId');
   const memoryCtx = await loadMemoryContext(sessionId, userId);
   if (memoryCtx) systemInstruction += memoryCtx;
 
@@ -171,8 +213,31 @@ wss.on('connection', async (clientWs, request) => {
     } catch (e) { console.error('[VoiceWS] Audio error:', e); }
   });
 
-  clientWs.on('close', () => {
+  clientWs.on('close', async () => {
     if (geminiSession) { try { geminiSession.close(); } catch {} }
+
+    if (userId !== 'anonymous') {
+      if (userActiveConnections.get(userId) === clientWs) {
+        userActiveConnections.delete(userId);
+      }
+      
+      const durationSec = Math.floor((Date.now() - connectTime) / 1000);
+      if (durationSec > 0) {
+        try {
+          if (redis) {
+            await redis.incrby(usageKey, durationSec);
+            await redis.expire(usageKey, 86400); // 24 hours expiry
+          } else {
+            if (!global.voiceUsageCache) global.voiceUsageCache = new Map();
+            const currentVal = global.voiceUsageCache.get(usageKey) || 0;
+            global.voiceUsageCache.set(usageKey, currentVal + durationSec);
+          }
+          console.log(`Tracked ${durationSec}s voice usage for user ${userId}`);
+        } catch (err) {
+          console.error('Failed to log voice usage:', err.message);
+        }
+      }
+    }
   });
 });
 

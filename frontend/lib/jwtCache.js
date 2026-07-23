@@ -26,6 +26,16 @@ export async function getJwtToken() {
       console.warn("[JWT Cache] Fetching a fresh JWT token from API...");
       const res = await fetch('/api/auth/jwt');
       if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          console.warn("[JWT Cache] Session expired or unauthorized. Clearing session and redirecting to login.");
+          clearCachedToken();
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('frappe_user');
+            localStorage.removeItem('next_jwt_token');
+            document.cookie = "next_jwt_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+            window.location.href = '/login?error=session_expired';
+          }
+        }
         throw new Error(`Failed to fetch JWT: ${res.status}`);
       }
       const data = await res.json();
@@ -34,11 +44,17 @@ export async function getJwtToken() {
       }
 
       cachedToken = data.token;
-      // Decode JWT to extract expiry (exp claim is in seconds)
+      // Decode JWT browser-safely to extract expiry (exp claim is in seconds)
       try {
         const parts = cachedToken.split('.');
         if (parts.length === 3) {
-          const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+          let payload;
+          if (typeof window !== 'undefined') {
+            const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+            payload = JSON.parse(window.atob(base64));
+          } else {
+            payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+          }
           if (payload.exp) {
             tokenExpiryTime = payload.exp * 1000;
           } else {

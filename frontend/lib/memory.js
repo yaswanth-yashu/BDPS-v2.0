@@ -121,18 +121,16 @@ export async function trackApiConsumption(userId, promptText, responseText) {
   const responseTokens = Math.ceil((responseText || '').length / 4);
   const totalTokens = promptTokens + responseTokens;
 
-  const r = getRedis();
-  if (!r) {
-    if (userId) {
-      localApiCalls.set(userId, (localApiCalls.get(userId) || 0) + 1);
-      localTokensConsumed.set(userId, (localTokensConsumed.get(userId) || 0) + totalTokens);
-    }
-    localGlobalCalls += 1;
-    localGlobalTokens += totalTokens;
-    console.warn(`[Memory-Local] trackApiConsumption for ${userId}: +${totalTokens} tokens`);
-    return;
-  }
+  // Always update local memory variables first
   if (userId) {
+    localApiCalls.set(userId, (localApiCalls.get(userId) || 0) + 1);
+    localTokensConsumed.set(userId, (localTokensConsumed.get(userId) || 0) + totalTokens);
+  }
+  localGlobalCalls += 1;
+  localGlobalTokens += totalTokens;
+
+  const r = getRedis();
+  if (r && userId) {
     try {
       await Promise.all([
         r.hincrby('gemini:api_calls', userId, 1),
@@ -145,6 +143,41 @@ export async function trackApiConsumption(userId, promptText, responseText) {
       console.warn(`[Memory] trackApiConsumption Redis error: ${e.message}`);
     }
   }
+
+  // Always persist local updates to api_consumption.json when Redis is offline (or as backup)
+  try {
+    const filePath = path.join(process.cwd(), 'lib', 'api_consumption.json');
+    let data = {
+      api_calls: {},
+      tokens_consumed: {},
+      global_api_calls: 0,
+      global_tokens_consumed: 0
+    };
+    if (fs.existsSync(filePath)) {
+      try {
+        data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      } catch (e) {
+        console.warn(`[Memory] Failed to parse api_consumption.json, initializing empty stats.`);
+      }
+    }
+
+    if (!data.api_calls) data.api_calls = {};
+    if (!data.tokens_consumed) data.tokens_consumed = {};
+    if (typeof data.global_api_calls !== 'number') data.global_api_calls = 0;
+    if (typeof data.global_tokens_consumed !== 'number') data.global_tokens_consumed = 0;
+
+    if (userId) {
+      data.api_calls[userId] = (data.api_calls[userId] || 0) + 1;
+      data.tokens_consumed[userId] = (data.tokens_consumed[userId] || 0) + totalTokens;
+    }
+    data.global_api_calls += 1;
+    data.global_tokens_consumed += totalTokens;
+
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+    console.warn(`[Memory-Local] trackApiConsumption persisted to JSON for ${userId}: +${totalTokens} tokens`);
+  } catch (err) {
+    console.error("[Memory] Failed to write API consumption to JSON file:", err);
+  }
 }
 
 export async function getApiConsumptionStats() {
@@ -156,17 +189,34 @@ export async function getApiConsumptionStats() {
   };
 
   if (!r) {
-    const users = Array.from(localApiCalls.keys()).map(uid => ({
-      userId: uid,
-      api_calls: localApiCalls.get(uid) || 0,
-      tokens_consumed: localTokensConsumed.get(uid) || 0
-    })).sort((a, b) => b.tokens_consumed - a.tokens_consumed);
-
-    return {
-      global_api_calls: localGlobalCalls,
-      global_tokens_consumed: localGlobalTokens,
-      users
-    };
+    try {
+      const filePath = path.join(process.cwd(), 'lib', 'api_consumption.json');
+      if (fs.existsSync(filePath)) {
+        const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        stats.global_api_calls = data.global_api_calls || 0;
+        stats.global_tokens_consumed = data.global_tokens_consumed || 0;
+        
+        const usersMap = {};
+        if (data.api_calls) {
+          for (const [uid, count] of Object.entries(data.api_calls)) {
+            usersMap[uid] = { userId: uid, api_calls: count, tokens_consumed: 0 };
+          }
+        }
+        if (data.tokens_consumed) {
+          for (const [uid, tokens] of Object.entries(data.tokens_consumed)) {
+            if (!usersMap[uid]) {
+              usersMap[uid] = { userId: uid, api_calls: 0, tokens_consumed: tokens };
+            } else {
+              usersMap[uid].tokens_consumed = tokens;
+            }
+          }
+        }
+        stats.users = Object.values(usersMap).sort((a, b) => b.tokens_consumed - a.tokens_consumed);
+      }
+    } catch (e) {
+      console.warn(`[Memory] getApiConsumptionStats local file reading error: ${e.message}`);
+    }
+    return stats;
   }
 
   try {

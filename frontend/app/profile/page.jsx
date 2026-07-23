@@ -15,6 +15,28 @@ export default function StudentProfilePage() {
   const [saveLoading, setSaveLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [activeTab, setActiveTab] = useState('lms');
+  const [consumption, setConsumption] = useState(null);
+  const [consumptionLoading, setConsumptionLoading] = useState(false);
+
+  const fetchConsumption = async () => {
+    setConsumptionLoading(true);
+    try {
+      const token = localStorage.getItem('next_jwt_token');
+      const headers = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const res = await fetch('/api/student/api-consumption', { headers });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setConsumption(data.stats);
+      }
+    } catch (e) {
+      console.error('Failed to load student consumption:', e);
+    } finally {
+      setConsumptionLoading(false);
+    }
+  };
 
   // Editable Form Fields
   const [location, setLocation] = useState('');
@@ -65,6 +87,7 @@ export default function StudentProfilePage() {
 
   useEffect(() => {
     fetchProfile();
+    fetchConsumption();
   }, []);
 
   const handleSaveProfile = async (e) => {
@@ -268,6 +291,12 @@ export default function StudentProfilePage() {
             >
               BDPS Admission Form
             </button>
+            <button 
+              onClick={() => setActiveTab('ai-quota')}
+              style={{ padding: '8px 16px', fontSize: '13.5px', fontWeight: 700, backgroundColor: 'transparent', border: 'none', borderBottom: activeTab === 'ai-quota' ? '2.5px solid var(--accent)' : 'none', color: activeTab === 'ai-quota' ? 'var(--accent)' : 'var(--muted)', cursor: 'pointer', transition: 'all 0.2s' }}
+            >
+              AI Tutoring Quota
+            </button>
           </div>
         )}
 
@@ -338,7 +367,7 @@ export default function StudentProfilePage() {
                 </div>
               </div>
             </div>
-          ) : (
+          ) : activeTab === 'admission' ? (
             <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '20px', width: '100%', alignItems: 'start' }}>
               {/* Left Column: Photo & Signature */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -451,6 +480,61 @@ export default function StudentProfilePage() {
                     </table>
                   </div>
                 </div>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px', width: '100%' }}>
+              <div style={{ backgroundColor: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px' }}>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                  <Activity size={16} style={{ color: 'var(--accent)' }} /> AI Tutoring Usage & Quota
+                </h3>
+                
+                {consumptionLoading ? (
+                  <div style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center', padding: '20px 0' }}>Loading AI quota usage details...</div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', fontSize: '13.5px' }}>
+                    
+                    {/* Voice minute progress bar */}
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontWeight: 600 }}>
+                        <span>Daily Tutoring Voice Cap</span>
+                        <span style={{ color: 'var(--accent)' }}>
+                          {Math.floor((consumption?.voice_seconds_used || 0) / 60)} / 30 mins used
+                        </span>
+                      </div>
+                      <div style={{ flex: 1, height: '8px', backgroundColor: 'var(--s2)', borderRadius: '4px', overflow: 'hidden' }}>
+                        <div style={{ 
+                          width: `${Math.min(100, ((consumption?.voice_seconds_used || 0) / 1800) * 100)}%`, 
+                          height: '100%', 
+                          backgroundColor: ((consumption?.voice_seconds_used || 0) >= 1800) ? 'var(--red)' : 'var(--accent)', 
+                          transition: 'width 0.4s ease' 
+                        }} />
+                      </div>
+                    </div>
+
+                    {/* Token usage counter */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '10px' }}>
+                      <div style={{ backgroundColor: 'var(--s2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                        <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>AI Questions Asked</span>
+                        <span style={{ fontSize: '20px', fontWeight: 800, marginTop: '4px', display: 'block' }}>
+                          {consumption?.api_calls || 0} calls
+                        </span>
+                      </div>
+                      <div style={{ backgroundColor: 'var(--s2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                        <span style={{ color: 'var(--muted)', display: 'block', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>Approx. Tokens Consumed</span>
+                        <span style={{ fontSize: '20px', fontWeight: 800, marginTop: '4px', display: 'block' }}>
+                          {consumption?.tokens_consumed?.toLocaleString() || 0} tokens
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Security limits info */}
+                    <div style={{ backgroundColor: 'rgba(255, 179, 0, 0.05)', border: '1px solid rgba(255, 179, 0, 0.2)', padding: '14px', borderRadius: '12px', color: 'var(--text)', fontSize: '12.5px', marginTop: '10px' }}>
+                      <strong>Daily Security Allowance Note:</strong> Access to the AI voice tutor has a soft limit of 30 minutes of voice stream activity per day to manage local hardware loads. Your transcript and chat memory context are automatically secure and private.
+                    </div>
+
+                  </div>
+                )}
               </div>
             </div>
           )

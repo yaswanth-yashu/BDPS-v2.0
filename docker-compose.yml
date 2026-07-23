@@ -27,8 +27,6 @@ services:
     user: frappe
     command: bash -c "cat /workspace/init.sh | tr -d '\\r' > /tmp/init.sh && bash /tmp/init.sh"
     working_dir: /home/frappe
-    ports:
-      - "8000:8000"
     volumes:
       - ./backend:/workspace
       - ./frontend:/frontend

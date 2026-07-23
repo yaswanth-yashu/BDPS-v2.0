@@ -1,5 +1,5 @@
 import { verifyJwt } from '@/lib/auth';
-import pool from '@/lib/db';
+import { frappePool as pool } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,7 +45,7 @@ export async function GET(request) {
     try {
       // Query the document status in TiDB including owner and tenant_id for RLS check
       const [rows] = await pool.query(
-        'SELECT status, owner, tenant_id FROM test.`tabLMS Session Document` WHERE name = ?',
+        'SELECT status, owner, tenant_id FROM `tabLMS Session Document` WHERE name = ?',
         [documentId]
       );
       

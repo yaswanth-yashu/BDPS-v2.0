@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyJwt } from '@/lib/auth';
 import { deleteFromB2 } from '@/lib/b2';
-import pool from '@/lib/db';
+import { frappePool as pool } from '@/lib/db';
 import { Redis } from '@upstash/redis';
 import crypto from 'crypto';
 
@@ -28,7 +28,7 @@ export async function POST(request) {
     
     // 1. Fetch document metadata to check ownership
     const [rows] = await pool.query(
-      'SELECT name, file_key, owner FROM test.`tabLMS Session Document` WHERE name = ? AND tenant_id = ?',
+      'SELECT name, file_key, owner FROM `tabLMS Session Document` WHERE name = ? AND tenant_id = ?',
       [documentId, tenantId]
     );
     
@@ -59,20 +59,20 @@ export async function POST(request) {
       
       // Delete document metadata
       await connection.query(
-        'DELETE FROM test.`tabLMS Session Document` WHERE name = ?',
+        'DELETE FROM `tabLMS Session Document` WHERE name = ?',
         [documentId]
       );
       
       // Delete background queue tasks if pending
       await connection.query(
-        'DELETE FROM test.`LMS Background Job Queue` WHERE document_id = ?',
+        'DELETE FROM `LMS Background Job Queue` WHERE document_id = ?',
         [documentId]
       );
       
       // Log audit trail
       const auditUuid = crypto.randomUUID();
       await connection.query(
-        `INSERT INTO test.\`LMS RAG Audit Log\` 
+        `INSERT INTO \`LMS RAG Audit Log\` 
          (id, user_id, action, document_id, session_id, tenant_id, ip_address)
          VALUES (?, ?, 'delete', ?, ?, ?, ?)`,
         [auditUuid, userId, documentId, sessionId, tenantId, request.headers.get('x-forwarded-for') || '127.0.0.1']

@@ -39,6 +39,8 @@ export default function AdminUsersPage() {
   const [modalLoadingCourses, setModalLoadingCourses] = useState(false);
   const [allCourses, setAllCourses] = useState([]);
   const [userCourses, setUserCourses] = useState([]);
+  const [userConsumption, setUserConsumption] = useState(null);
+  const [loadingUserConsumption, setLoadingUserConsumption] = useState(false);
 
   // Create User Drawer States
   const [isCreateDrawerOpen, setIsCreateDrawerOpen] = useState(false);
@@ -139,6 +141,26 @@ export default function AdminUsersPage() {
   const openEditModal = async (user) => {
     setSelectedUser(user);
     setEditLocation(user.location || '');
+    
+    // Fetch user consumption statistics
+    setLoadingUserConsumption(true);
+    setUserConsumption(null);
+    try {
+      const token = localStorage.getItem('next_jwt_token');
+      const headers = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const res = await fetch(`/api/admin/users/consumption?userId=${user.email}`, { headers });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setUserConsumption(data.stats);
+      }
+    } catch (err) {
+      console.error('Failed to load user consumption:', err);
+    } finally {
+      setLoadingUserConsumption(false);
+    }
     setEditMode(user.mode || 'Online');
     setEditCareerGoal(user.career_goal || '');
     setEditBackground(user.background || '');
@@ -1562,6 +1584,33 @@ export default function AdminUsersPage() {
                     >
                       <Printer size={14} /> Export/Print PDF
                     </button>
+                  )}
+                </div>
+
+                {/* Section: AI Tutoring Consumption Stats */}
+                <div style={{ border: `1px solid ${T.border}`, borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: T.s1 }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: T.purple, borderBottom: `1px solid ${T.border}`, paddingBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    AI Tutoring Usage Statistics
+                  </div>
+                  {loadingUserConsumption ? (
+                    <div style={{ fontSize: '12.5px', color: T.muted }}>Loading token usage metrics...</div>
+                  ) : userConsumption ? (
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', fontSize: '13px' }}>
+                      <div style={{ backgroundColor: T.s2, padding: '10px 14px', borderRadius: '8px', border: `1px solid ${T.border}` }}>
+                        <span style={{ fontSize: '10px', color: T.muted, display: 'block', fontWeight: 600 }}>API CALLS</span>
+                        <span style={{ fontSize: '16px', fontWeight: 800 }}>{userConsumption.api_calls || 0}</span>
+                      </div>
+                      <div style={{ backgroundColor: T.s2, padding: '10px 14px', borderRadius: '8px', border: `1px solid ${T.border}` }}>
+                        <span style={{ fontSize: '10px', color: T.muted, display: 'block', fontWeight: 600 }}>TOKENS CONSUMED</span>
+                        <span style={{ fontSize: '16px', fontWeight: 800 }}>{userConsumption.tokens_consumed?.toLocaleString() || 0}</span>
+                      </div>
+                      <div style={{ backgroundColor: T.s2, padding: '10px 14px', borderRadius: '8px', border: `1px solid ${T.border}` }}>
+                        <span style={{ fontSize: '10px', color: T.muted, display: 'block', fontWeight: 600 }}>TODAY'S VOICE TIME</span>
+                        <span style={{ fontSize: '16px', fontWeight: 800 }}>{Math.floor((userConsumption.voice_seconds_used || 0) / 60)} / 30m</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: '12.5px', color: T.muted }}>No tutoring telemetry recorded for this student account.</div>
                   )}
                 </div>
 

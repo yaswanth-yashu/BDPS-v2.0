@@ -4,15 +4,17 @@
     "user-mr37w1i54r3j": 10,
     "user-mr3hpqs19u4n": 11,
     "user-mr3jh1ayotpv": 1,
-    "user-mr4rhkqhaw6c": 8
+    "user-mr4rhkqhaw6c": 8,
+    "rajeev@gmail.com": 1
   },
   "tokens_consumed": {
     "user-mqtp4apqu18l": 1712,
     "user-mr37w1i54r3j": 3192,
     "user-mr3hpqs19u4n": 3219,
     "user-mr3jh1ayotpv": 296,
-    "user-mr4rhkqhaw6c": 3099
+    "user-mr4rhkqhaw6c": 3099,
+    "rajeev@gmail.com": 256
   },
-  "global_api_calls": 34,
-  "global_tokens_consumed": 11518
+  "global_api_calls": 35,
+  "global_tokens_consumed": 11774
 }

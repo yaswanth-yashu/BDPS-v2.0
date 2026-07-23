@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyJwt } from '@/lib/auth';
-import pool from '@/lib/db';
+import { frappePool as pool } from '@/lib/db';
 
 export async function GET(request) {
   try {
@@ -17,7 +17,7 @@ export async function GET(request) {
 
     let queryStr = `
       SELECT ANY_VALUE(name) as id, ANY_VALUE(file_name) as name, file_key, ANY_VALUE(status) as status, MAX(creation) as creation 
-      FROM test.\`tabLMS Session Document\` 
+      FROM \`tabLMS Session Document\` 
       WHERE owner = ? AND tenant_id = ? AND status = 'completed'
     `;
     const params = [userId, tenantId];

@@ -51,7 +51,10 @@ try:
 except Exception as e:
     print("Schema patch error:", str(e))
 `;
-      const patchHeaders = { 'Content-Type': 'application/json' };
+      const patchHeaders = { 
+        'Content-Type': 'application/json',
+        'X-Internal-Token': process.env.INTERNAL_SERVICE_TOKEN || ''
+      };
       if (FRAPPE_URL.includes('localhost') || FRAPPE_URL.includes('127.0.0.1') || FRAPPE_URL.includes('backend')) {
         patchHeaders['Host'] = 'lms.localhost';
       }

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import mysql from 'mysql2/promise';
 import { verifyJwt } from '@/lib/auth';
+import fs from 'fs';
+import path from 'path';
 
 // Frappe DB connection — tabSessions, tabHas Role, tabLMS Lead all live here
 function getFrappePool() {
@@ -24,15 +26,13 @@ function frappePool() {
 }
 
 async function verifyAdminRole(request) {
-  // 1. Get token from Authorization header ONLY (CSRF Protection)
-  const auth = request.headers.get('Authorization');
-  if (!auth || !auth.startsWith('Bearer ')) {
-    console.log('[Leads Auth Debug] Access Denied: No Bearer JWT token in Authorization header.');
-    return null;
+  // Get token from cookie or Authorization header
+  const authHeader = request.headers.get('Authorization');
+  let token = request.cookies.get('next_jwt_token')?.value;
+  if (!token && authHeader?.startsWith('Bearer ')) {
+    token = authHeader.substring(7);
   }
-  const token = auth.substring(7);
 
-  console.log('[Leads Auth Debug] Extracted JWT token:', token ? 'Present' : 'Null');
   if (!token) {
     console.log('[Leads Auth Debug] Access Denied: No JWT token found in cookies or headers.');
     return null;
@@ -69,8 +69,34 @@ export async function GET(request) {
       console.warn('[leads] Could not query tabLMS Lead:', e.message);
     }
 
+    let persistedOfflineLeads = [];
+    try {
+      const fallbackPath = path.join('/app/scratch', 'failed_leads.json');
+      if (fs.existsSync(fallbackPath)) {
+        persistedOfflineLeads = JSON.parse(fs.readFileSync(fallbackPath, 'utf8'));
+      }
+    } catch (e) {
+      console.warn('[leads] Could not read failed_leads.json:', e.message);
+    }
+
     const memoryOnlyLeads = (global.leadsBackup || []).filter(l => !l.saved_to_db);
-    const combined = [...dbLeads, ...memoryOnlyLeads];
+    
+    // Combine and deduplicate offline leads
+    const allOffline = [...memoryOnlyLeads, ...persistedOfflineLeads];
+    const uniqueOfflineMap = new Map();
+    for (const lead of allOffline) {
+      const key = lead.name || lead.id || lead.email;
+      uniqueOfflineMap.set(key, lead);
+    }
+    
+    // Exclude any offline leads that have since successfully saved to the database
+    const dbKeys = new Set(dbLeads.map(l => l.name || l.id));
+    const finalOffline = Array.from(uniqueOfflineMap.values()).filter(l => {
+      const key = l.name || l.id;
+      return !dbKeys.has(key);
+    });
+
+    const combined = [...dbLeads, ...finalOffline];
 
     return NextResponse.json({ success: true, count: combined.length, leads: combined });
   } catch (err) {

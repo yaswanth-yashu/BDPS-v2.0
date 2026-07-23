@@ -108,7 +108,10 @@ except Exception as e:
 `;
 
     // 3. Post snippet to whitelisted API runner
-    const frappeHeaders = { 'Content-Type': 'application/json' };
+    const frappeHeaders = { 
+      'Content-Type': 'application/json',
+      'X-Internal-Token': process.env.INTERNAL_SERVICE_TOKEN || ''
+    };
     if (FRAPPE_URL.includes('localhost') || FRAPPE_URL.includes('127.0.0.1') || FRAPPE_URL.includes('backend')) {
       frappeHeaders['Host'] = 'lms.localhost';
     }

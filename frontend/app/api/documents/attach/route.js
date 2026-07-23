@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyJwt } from '@/lib/auth';
-import pool from '@/lib/db';
+import { frappePool as pool } from '@/lib/db';
 import crypto from 'crypto';
 
 export async function POST(request) {
@@ -26,7 +26,7 @@ export async function POST(request) {
 
       // 1. Get the original document course context and check ownership/enrollment
       const [docContexts] = await connection.query(
-        `SELECT course_id, owner FROM test.\`tabLMS Session Document\` 
+        `SELECT course_id, owner FROM \`tabLMS Session Document\` 
          WHERE file_key = ? AND tenant_id = ? ORDER BY creation ASC LIMIT 1`,
         [file_key, tenantId]
       );
@@ -44,7 +44,7 @@ export async function POST(request) {
       } else {
         // Check student enrollment
         const [enrollment] = await connection.query(
-          `SELECT name FROM test.\`tabLMS Enrollment\` 
+          `SELECT name FROM \`tabLMS Enrollment\` 
            WHERE member = ? AND course = ? LIMIT 1`,
           [userId, docContext.course_id]
         );
@@ -53,7 +53,7 @@ export async function POST(request) {
         } else {
           // Check course instructor role
           const [instructor] = await connection.query(
-            `SELECT name FROM test.\`tabCourse Instructor\` 
+            `SELECT name FROM \`tabCourse Instructor\` 
              WHERE parent = ? AND instructor = ? LIMIT 1`,
             [docContext.course_id, userId]
           );
@@ -70,7 +70,7 @@ export async function POST(request) {
 
       // 2. Check if this document is already attached to this session
       const [existing] = await connection.query(
-        `SELECT name FROM test.\`tabLMS Session Document\` 
+        `SELECT name FROM \`tabLMS Session Document\` 
          WHERE session_id = ? AND file_key = ? LIMIT 1`,
         [sessionId, file_key]
       );
@@ -85,7 +85,7 @@ export async function POST(request) {
 
       // Insert new document association
       await connection.query(
-        `INSERT INTO test.\`tabLMS Session Document\` 
+        `INSERT INTO \`tabLMS Session Document\` 
          (name, file_name, file_key, session_id, course_id, tenant_id, status, owner, docstatus, idx)
          VALUES (?, ?, ?, ?, 'general', ?, 'completed', ?, 0, 0)`,
         [docUuid, file_name, file_key, sessionId, tenantId, userId]

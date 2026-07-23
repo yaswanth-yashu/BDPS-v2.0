@@ -3,7 +3,7 @@ import { streamText } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { verifyJwt } from '@/lib/auth';
 import { getRotatedKey } from '@/lib/keys';
-import pool from '@/lib/db';
+import { frappePool as pool } from '@/lib/db';
 import { loadHistory, saveHistory, recall, buildMemoryContext, trackApiConsumption } from '@/lib/memory';
 
 async function fetchEmbeddings(text, apiKey) {
@@ -34,7 +34,8 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Unauthorized JWT token.' }, { status: 401 });
     }
 
-    const { system, user, maxOutputTokens, sessionId, userId, courseId: bodyCourseId } = await request.json();
+    const { system, user, maxOutputTokens, sessionId, courseId: bodyCourseId } = await request.json();
+    const userId = payload.user_id;
     if (!user || !sessionId) {
       return NextResponse.json({ error: 'User message and sessionId are required.' }, { status: 400 });
     }
@@ -42,7 +43,7 @@ export async function POST(request) {
     let courseId = bodyCourseId;
     if (!courseId || courseId === 'general' || courseId === 'null') {
       const [enrollments] = await pool.query(
-        'SELECT course FROM test.`tabLMS Enrollment` WHERE member = ? LIMIT 1',
+        'SELECT course FROM `tabLMS Enrollment` WHERE member = ? LIMIT 1',
         [userId]
       );
       if (enrollments.length > 0) {

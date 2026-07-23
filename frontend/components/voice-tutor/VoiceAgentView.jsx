@@ -248,8 +248,8 @@ export default function VoiceAgentView({ onClose, initialSession, inline = false
         audioCtxRef.current = audioCtx;
 
         const wsHost = process.env.NEXT_PUBLIC_WS_URL || (
-          window.location.hostname === 'localhost'
-            ? `ws://localhost:5001`
+          window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? `ws://${window.location.hostname}:5001`
             : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`
         );
         const voiceSid = sessionId || voiceSessionIdRef.current || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
